@@ -1,828 +1,624 @@
-<!doctype html>
 <html lang="id">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
-<title>SO Rak 979 - Input Stok</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pembuat Template Promo PDF</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Anton&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Black+Ops+One&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Permanent+Marker&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Teko:wght@700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Rubik+Mono+One&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Lobster&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Righteous&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Passion+One:wght@700;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;700;900&display=swap" rel="stylesheet">
+
 <style>
-*{box-sizing:border-box} body{margin:0;background:#f3f5f7;font-family:Arial,sans-serif;color:#263238}
-header{background:#e52420;color:#fff;padding:18px 14px;position:sticky;top:0;z-index:10;box-shadow:0 2px 8px #0002}
-h1{margin:0;font-size:22px} .sub{margin-top:5px;opacity:.9}
-.wrap{max-width:1100px;margin:auto;padding:14px}
-.card{background:#fff;border-radius:14px;padding:14px;margin-bottom:14px;box-shadow:0 1px 5px #0001}
-.tools{display:grid;grid-template-columns:1fr auto auto;gap:8px}
-input,button,select{font:inherit} .search{width:100%;padding:12px;border:1px solid #ccd2d6;border-radius:10px}
-button{border:0;border-radius:10px;padding:12px 15px;font-weight:700;cursor:pointer}
-.primary{background:#e52420;color:#fff} .dark{background:#263238;color:#fff} .green{background:#188a55;color:#fff} .gray{background:#e9edf0}
-.scanbox{display:flex;gap:8px;margin-top:10px} .scanbox input{flex:1;padding:13px;border:2px solid #1d6fa5;border-radius:10px}
-.stat{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px} .pill{padding:8px 12px;background:#eef2f4;border-radius:20px}
-.table-wrap{overflow:auto;border:1px solid #d8dde1;border-radius:10px}
-table{width:100%;border-collapse:collapse;min-width:850px} th{background:#0bd0d0;padding:10px;text-align:left;position:sticky;top:0}
-td{padding:7px;border-bottom:1px solid #e3e6e8} tr.done{background:#f0fff6}
-td input{width:100%;padding:9px;border:1px solid #cfd5d9;border-radius:8px}
-.selisih{font-weight:800} .minus{color:#d92727} .plus{color:#148a45} .muted{color:#999}
-.help{font-size:13px;color:#667;margin-top:8px;line-height:1.4}
-.camera-panel{position:relative;margin-top:12px;background:#111;border-radius:14px;overflow:hidden;padding:10px;text-align:center}
-.camera-panel video{width:100%;max-height:330px;object-fit:cover;border-radius:10px;background:#000}
-.camera-frame{position:absolute;left:18%;right:18%;top:35%;height:30%;border:3px solid #fff;border-radius:12px;pointer-events:none;box-shadow:0 0 0 9999px #0002}
-.camera-status{color:#fff;padding:8px;font-size:14px}
+  :root { --primary: #2563eb; --primary-hover: #1d4ed8; --border: #cfd8e3; --bg: #eef2f7; }
+  * { box-sizing: border-box; }
+  body { font-family: 'Montserrat', sans-serif; background: var(--bg); margin: 0; padding: 15px; display: flex; justify-content: center; }
+  
+  .app-container { display: flex; gap: 20px; max-width: 1400px; width: 100%; flex-direction: column; }
+  @media (min-width: 1024px) { .app-container { flex-direction: row; align-items: flex-start; } }
+  
+  .control-panel { background: #fff; padding: 20px; border-radius: 14px; box-shadow: 0 8px 30px rgba(0,0,0,.1); width: 100%; }
+  @media (min-width: 1024px) { .control-panel { flex: 1; min-width: 400px; max-width: 550px; max-height: 95vh; overflow-y: auto; padding: 25px; } }
+  
+  .control-panel h2 { margin-top: 0; color: #1e3a5f; font-size: 20px; border-bottom: 2px solid #eee; padding-bottom: 10px; }
+  .control-group { margin-bottom: 12px; }
+  label { display: block; font-size: 13px; font-weight: 700; color: #444; margin: 6px 0 4px; }
+  input[type="text"], input[type="number"], select, textarea { width: 100%; padding: 10px; border: 1px solid var(--border); border-radius: 6px; font-size: 14px; font-family: inherit; }
+  .row { display: flex; gap: 10px; flex-wrap: wrap; }
+  .row > div { flex: 1; min-width: 100px; }
+  
+  button { margin-top: 10px; background: var(--primary); color: #fff; border: none; padding: 12px 18px; border-radius: 8px; font-size: 14px; font-weight: 700; cursor: pointer; width: 100%; transition: background .2s; }
+  button:hover { background: var(--primary-hover); }
+  
+  .btn-hapus { background: #ef4444; padding: 6px 10px; font-size: 12px; width: auto; margin: 0; }
+  .btn-hapus:hover { background: #dc2626; }
+  
+  .btn-copy { background: #8b5cf6; margin-top: 15px; }
+  .btn-copy:hover { background: #7c3aed; }
+  .btn-paste { background: #10b981; }
+  .btn-paste:hover { background: #059669; }
+  .btn-reset { background: #f97316; margin-top: 5px; font-size: 12px; padding: 8px; }
+  .btn-reset:hover { background: #ea580c; }
 
-/* Custom Select Styling */
-.custom-select-container { position: relative; width: 100%; }
-.dropdown-list { position: absolute; top: 100%; left: 0; right: 0; background: #fff; border: 1px solid #ccc; border-radius: 9px; max-height: 220px; overflow-y: auto; z-index: 100; box-shadow: 0 4px 10px rgba(0,0,0,0.15); margin-top: 4px; display: none; }
-.dropdown-item { padding: 12px 14px; border-bottom: 1px solid #eee; cursor: pointer; font-size: 15px; color: #222; }
-.dropdown-item:last-child { border-bottom: none; }
-.dropdown-item:hover { background: #ffebee; color: #c62828; font-weight: bold; }
+  /* Tombol Excel */
+  .btn-excel-download { background: #10b981; margin-bottom: 5px; }
+  .btn-excel-download:hover { background: #059669; }
+  .btn-excel-upload { background: #0ea5e9; }
+  .btn-excel-upload:hover { background: #0284c7; }
 
-@media(max-width:600px){.tools{grid-template-columns:1fr 1fr} .tools .search{grid-column:1/-1} header{position:static}}
+  .toast { position: fixed; top: 20px; right: 20px; background: #10b981; color: white; padding: 15px 20px; border-radius: 8px; font-weight: bold; box-shadow: 0 4px 12px rgba(0,0,0,0.15); z-index: 9999; opacity: 0; transform: translateY(-20px); transition: all 0.3s ease; max-width: 90%; font-size: 14px; }
+  .toast.show { opacity: 1; transform: translateY(0); }
+  .toast.error { background: #ef4444; }
+
+  .produk-table-wrapper { margin-top: 15px; border: 1px solid #e5e7eb; border-radius: 8px; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  .produk-table { width: 100%; min-width: 500px; border-collapse: collapse; font-size: 12px; }
+  .produk-table th { background: #f3f4f6; padding: 8px 6px; text-align: left; font-weight: 700; color: #374151; border-bottom: 2px solid #e5e7eb; white-space: nowrap; }
+  .produk-table td { padding: 6px; border-bottom: 1px solid #e5e7eb; vertical-align: top; }
+  .produk-table input { padding: 8px; font-size: 12px; margin-bottom: 0; }
+  
+  .preview-area { background: #fff; padding: 15px; border-radius: 14px; box-shadow: 0 8px 30px rgba(0,0,0,.1); width: 100%; display: flex; flex-direction: column; align-items: center; }
+  @media (min-width: 1024px) { .preview-area { flex: 2; min-width: 400px; max-height: 95vh; overflow: auto; padding: 20px; } }
+  
+  .page-nav { display: flex; justify-content: center; align-items: center; gap: 15px; margin-bottom: 15px; width: 100%; }
+  .page-nav button { width: auto; margin: 0; padding: 8px 15px; font-size: 13px; }
+  .page-info { font-weight: bold; font-size: 14px; color: #1e3a5f; }
+
+  .preview-title { font-weight: 700; color: #666; margin-bottom: 10px; font-size: 14px; }
+  .pdf-wrapper-mobile { width: 100%; display: flex; justify-content: flex-start; overflow-x: auto; -webkit-overflow-scrolling: touch; padding-bottom: 20px; }
+  @media (min-width: 1024px) { .pdf-wrapper-mobile { justify-content: center; } }
+
+  .pdf-page { background: white; display: grid; padding: 0; box-sizing: border-box; border: 1px solid #ccc; transform-origin: top left; flex-shrink: 0; display: none; }
+  .pdf-page.active { display: grid; }
+
+  @media (max-width: 1023px) { .pdf-page { zoom: 0.45; } }
+  @media (min-width: 1024px) { .pdf-page { zoom: 0.85; } }
+  
+  .promo-card { border: 2px solid #000; display: flex; flex-direction: column; align-items: center; justify-content: space-between; padding: 2mm; text-align: center; box-sizing: border-box; overflow: hidden; border-radius: 4mm; }
+  .card-header { width: 100%; border-bottom: 2px solid #000; padding-bottom: 1mm; margin-bottom: 1mm; }
+  .promo-title { font-style: italic; line-height: 1; letter-spacing: 1px; font-weight: 900; }
+  .promo-subtitle { font-style: italic; font-weight: 700; font-family: 'Montserrat', sans-serif; }
+  .product-name { line-height: 1; margin-top: 1mm; font-weight: 900; }
+  .product-variant { font-weight: 600; text-transform: uppercase; line-height: 1.1; margin: 1mm 0; font-family: 'Montserrat', sans-serif; }
+  
+  .price-container { display: flex; align-items: baseline; justify-content: center; width: 100%; margin: 0; position: relative; flex-wrap: wrap; }
+  .currency { margin-right: 1mm; font-weight: 900; }
+  .price-promo { line-height: 0.8; font-weight: 900; }
+  .price-normal-strike { text-decoration: line-through; text-decoration-thickness: 3px; color: #333; font-weight: 900; line-height: 1; display: block; margin-bottom: 1mm; }
+  .price-note { font-family: 'Montserrat', sans-serif; font-weight: 900; font-style: italic; margin-left: 1.5mm; display: inline-block; line-height: 1; position: relative; bottom: 2px; }
+
+  .card-footer { width: 100%; font-weight: 700; margin-top: auto; font-family: 'Montserrat', sans-serif; }
+  .terms { text-transform: uppercase; margin-bottom: 1mm; }
+  .period { border-top: 1px solid #000; padding-top: 1mm; }
 </style>
 </head>
 <body>
 
-<header>
-  <h1>📋 SO RAK 979</h1>
-  <div class="sub">Input Stok / On Hand & Fisik • 40 item</div>
-</header>
+<div id="toast" class="toast"></div>
 
-<div class="wrap">
+<div class="app-container">
   
-  <div class="catatan-so" style="
-      padding:16px;
-      margin-bottom: 14px;
-      border:2px solid #e53935;
-      border-radius:12px;
-      background:#fff5f5;
-      color:#222;
-      line-height:1.55;
-      font-size:14px;
-  ">
-    <div style="font-size:18px;font-weight:700;color:#c62828;margin-bottom:10px;">
-      SO MANUAL 979 DIGITAL
-    </div>
-    <div>
-      Salin <b>BARCODE/PLU Produk</b> lalu pergi ke aplikasi <b>APO/SIS</b>
-      untuk menyalin <b>on hand</b> untuk menyesuaikan dengan fisik nya.
-    </div>
-    <div style="margin-top:10px;">
-      <b>Catatan :</b> "Jika terjadi selisih maka adjust SO di rak 900 dan jangan lupa input hasil temuan SO nya di menu FROM HASIL SO (SELISIH)"
-    </div>
-  </div>
-
-  <div class="card">
-    <div class="tools">
-      <input id="search" class="search" placeholder="🔎 Cari PLU / barcode / nama barang...">
-      <button class="gray" onclick="focusScan()">𝄃𝄃𝄂𝄂𝄀𝄁𝄃𝄂𝄂𝄃 Scan</button><button class="primary" onclick="startCamera()">📷 Scan Kamera</button>
-      <button class="green" onclick="exportCSV()">📥 CSV</button>
-    </div>
-    <div class="scanbox">
-      <input id="scan" inputmode="numeric" autocomplete="off" placeholder="Scan / ketik barcode lalu Enter">
-      <button class="primary" onclick="scanNow()">Cari</button>
-    </div>
-    <div id="cameraPanel" class="camera-panel" hidden>
-      <video id="cameraVideo" playsinline muted></video>
-      <div class="camera-frame"></div>
-      <div class="camera-status" id="cameraStatus">Mencari barcode...</div>
-      <button class="dark" onclick="stopCamera()">✕ Tutup Kamera</button>
-    </div>
-    <div class="help">Mode kamera: tekan <b>📷 Scan Kamera</b> → arahkan ke barcode → terbaca otomatis → langsung fokus ke <b>FISIK</b> → Enter → siap scan berikutnya.</div>
-    <div class="stat">
-      <span class="pill">Rak: <b>979</b></span>
-      <span class="pill">Tampil: <b id="shown">40</b></span>
-      <span class="pill">Terisi: <b id="filled">0</b></span>
-      <span class="pill">Selisih total: <b id="total">0</b></span>
-    </div>
-  </div>
-
-  <div class="card">
-    <div class="table-wrap">
-      <table id="tbl">
-        <thead><tr>
-          <th>NO</th><th>PLU</th><th>DESCRIPTION</th><th>BARCODE</th>
-          <th>STOK/ON HAND</th><th>FISIK</th><th>SELISIH</th>
-        </tr></thead>
-        <tbody>
-      <tr data-plu="1595" data-barcode="8991001121400" data-text="1595 silver queen almond 52/55g 8991001121400">
-        <td>1</td><td class="plu">1595</td><td>SILVER QUEEN ALMOND 52/55G</td><td class="barcode">8991001121400</td>
-        <td><input class="onhand" type="number" min="0" inputmode="numeric" placeholder="Stok"></td>
-        <td><input class="fisik" type="number" min="0" inputmode="numeric" placeholder="Fisik"></td><td class="selisih">—</td>
-      </tr>
-      <tr data-plu="5330" data-barcode="8993176110067" data-text="5330 lang m.kayu putih 120ml 8993176110067">
-        <td>2</td><td class="plu">5330</td><td>LANG M.KAYU PUTIH 120ML</td><td class="barcode">8993176110067</td>
-        <td><input class="onhand" type="number" min="0" inputmode="numeric" placeholder="Stok"></td>
-        <td><input class="fisik" type="number" min="0" inputmode="numeric" placeholder="Fisik"></td><td class="selisih">—</td>
-      </tr>
-      <tr data-plu="5867" data-barcode="8886008101091" data-text="5867 aqua air mnrl pet 1500ml 8886008101091">
-        <td>3</td><td class="plu">5867</td><td>AQUA AIR MNRL PET 1500ML</td><td class="barcode">8886008101091</td>
-        <td><input class="onhand" type="number" min="0" inputmode="numeric" placeholder="Stok"></td>
-        <td><input class="fisik" type="number" min="0" inputmode="numeric" placeholder="Fisik"></td><td class="selisih">—</td>
-      </tr>
-      <tr data-plu="113079" data-barcode="8992946122002" data-text="113079 tropical myk grg pet 2l 8992946122002">
-        <td>4</td><td class="plu">113079</td><td>TROPICAL MYK GRG PET 2L</td><td class="barcode">8992946122002</td>
-        <td><input class="onhand" type="number" min="0" inputmode="numeric" placeholder="Stok"></td>
-        <td><input class="fisik" type="number" min="0" inputmode="numeric" placeholder="Fisik"></td><td class="selisih">—</td>
-      </tr>
-      <tr data-plu="118898" data-barcode="8991002103238" data-text="118898 good day 3in1 mocacinno 1💾📥📥0 8991002103238">
-        <td>5</td><td class="plu">118898</td><td>GOOD DAY 3IN1 MOCACINNO 10</td><td class="barcode">8991002103238</td>
-        <td><input class="onhand" type="number" min="0" inputmode="numeric" placeholder="Stok"></td>
-        <td><input class="fisik" type="number" min="0" inputmode="numeric" placeholder="Fisik"></td><td class="selisih">—</td>
-      </tr>
-      <tr data-plu="120333" data-barcode="8996001600146" data-text="120333 pucuk harum teh pet 350ml 8996001600146">
-        <td>6</td><td class="plu">120333</td><td>PUCUK HARUM TEH PET 350ML</td><td class="barcode">8996001600146</td>
-        <td><input class="onhand" type="number" min="0" inputmode="numeric" placeholder="Stok"></td>
-        <td><input class="fisik" type="number" min="0" inputmode="numeric" placeholder="Fisik"></td><td class="selisih">—</td>
-      </tr>
-      <tr data-plu="120766" data-barcode="8999099920691" data-text="120766 sgm eksplor 1+ madu box 90g 8999099920691">
-        <td>7</td><td class="plu">120766</td><td>SGM EKSPLOR 1+ MADU BOX 90G</td><td class="barcode">8999099920691</td>
-        <td><input class="onhand" type="number" min="0" inputmode="numeric" placeholder="Stok"></td>
-        <td><input class="fisik" type="number" min="0" inputmode="numeric" placeholder="Fisik"></td><td class="selisih">—</td>
-      </tr>
-      <tr data-plu="120767" data-barcode="8999099920714" data-text="120767 sgm eksplor 1+ vanila box 90g 8999099920714">
-        <td>8</td><td class="plu">120767</td><td>SGM EKSPLOR 1+ VANILA BOX 90G</td><td class="barcode">8999099920714</td>
-        <td><input class="onhand" type="number" min="0" inputmode="numeric" placeholder="Stok"></td>
-        <td><input class="fisik" type="number" min="0" inputmode="numeric" placeholder="Fisik"></td><td class="selisih">—</td>
-      </tr>
-      <tr data-plu="121890" data-barcode="" data-text="121890 rpc milo 3in1 1&#x27;s ">
-        <td>9</td><td class="plu">121890</td><td>RPC MILO 3IN1 1&#x27;S</td><td class="barcode"><span class="muted">—</span></td>
-        <td><input class="onhand" type="number" min="0" inputmode="numeric" placeholder="Stok"></td>
-        <td><input class="fisik" type="number" min="0" inputmode="numeric" placeholder="Fisik"></td><td class="selisih">—</td>
-      </tr>
-      <tr data-plu="192730" data-barcode="8992628020152" data-text="192730 bimoli myk grg pch 2l 8992628020152">
-        <td>10</td><td class="plu">192730</td><td>BIMOLI MYK GRG PCH 2L</td><td class="barcode">8992628020152</td>
-        <td><input class="onhand" type="number" min="0" inputmode="numeric" placeholder="Stok"></td>
-        <td><input class="fisik" type="number" min="0" inputmode="numeric" placeholder="Fisik"></td><td class="selisih">—</td>
-      </tr>
-      <tr data-plu="196009" data-barcode="8992696404441" data-text="196009 bear brand steril can 189ml 8992696404441">
-        <td>11</td><td class="plu">196009</td><td>BEAR BRAND STERIL CAN 189ML</td><td class="barcode">8992696404441</td>
-        <td><input class="onhand" type="number" min="0" inputmode="numeric" placeholder="Stok"></td>
-        <td><input class="fisik" type="number" min="0" inputmode="numeric" placeholder="Fisik"></td><td class="selisih">—</td>
-      </tr>
-      <tr data-plu="230169" data-barcode="80974482" data-text="230169 kinder joy for boys 20g 80974482">
-        <td>12</td><td class="plu">230169</td><td>KINDER JOY FOR BOYS 20G</td><td class="barcode">80974482</td>
-        <td><input class="onhand" type="number" min="0" inputmode="numeric" placeholder="Stok"></td>
-        <td><input class="fisik" type="number" min="0" inputmode="numeric" placeholder="Fisik"></td><td class="selisih">—</td>
-      </tr>
-      <tr data-plu="230170" data-barcode="80768258" data-text="230170 kinder joy for girls 20g 80768258">
-        <td>13</td><td class="plu">230170</td><td>KINDER JOY FOR GIRLS 20G</td><td class="barcode">80768258</td>
-        <td><input class="onhand" type="number" min="0" inputmode="numeric" placeholder="Stok"></td>
-        <td><input class="fisik" type="number" min="0" inputmode="numeric" placeholder="Fisik"></td><td class="selisih">—</td>
-      </tr>
-      <tr data-plu="244111" data-barcode="8993379500238" data-text="244111 sunco myk grg pch 2l 8993379500238">
-        <td>14</td><td class="plu">244111</td><td>SUNCO MYK GRG PCH 2L</td><td class="barcode">8993379500238</td>
-        <td><input class="onhand" type="number" min="0" inputmode="numeric" placeholder="Stok"></td>
-        <td><input class="fisik" type="number" min="0" inputmode="numeric" placeholder="Fisik"></td><td class="selisih">—</td>
-      </tr>
-      <tr data-plu="400552" data-barcode="8991002122017" data-text="400552 abc milk coffee pet 200ml 8991002122017">
-        <td>15</td><td class="plu">400552</td><td>ABC MILK COFFEE PET 200ML</td><td class="barcode">8991002122017</td>
-        <td><input class="onhand" type="number" min="0" inputmode="numeric" placeholder="Stok"></td>
-        <td><input class="fisik" type="number" min="0" inputmode="numeric" placeholder="Fisik"></td><td class="selisih">—</td>
-      </tr>
-      <tr data-plu="401181" data-barcode="8992753004010" data-text="401181 ff skm putih pch 535g 8992753004010">
-        <td>16</td><td class="plu">401181</td><td>FF SKM PUTIH PCH 535G</td><td class="barcode">8992753004010</td>
-        <td><input class="onhand" type="number" min="0" inputmode="numeric" placeholder="Stok"></td>
-        <td><input class="fisik" type="number" min="0" inputmode="numeric" placeholder="Fisik"></td><td class="selisih">—</td>
-      </tr>
-      <tr data-plu="401698" data-barcode="8997013630015" data-text="401698 psm gula premium 1kg 8997013630015">
-        <td>17</td><td class="plu">401698</td><td>PSM GULA PREMIUM 1KG</td><td class="barcode">8997013630015</td>
-        <td><input class="onhand" type="number" min="0" inputmode="numeric" placeholder="Stok"></td>
-        <td><input class="fisik" type="number" min="0" inputmode="numeric" placeholder="Fisik"></td><td class="selisih">—</td>
-      </tr>
-      <tr data-plu="406643" data-barcode="8997207580027" data-text="406643 gmp gula kristal putih 1kg 8997207580027">
-        <td>18</td><td class="plu">406643</td><td>GMP GULA KRISTAL PUTIH 1KG</td><td class="barcode">8997207580027</td>
-        <td><input class="onhand" type="number" min="0" inputmode="numeric" placeholder="Stok"></td>
-        <td><input class="fisik" type="number" min="0" inputmode="numeric" placeholder="Fisik"></td><td class="selisih">—</td>
-      </tr>
-      <tr data-plu="413095" data-barcode="8994016008216" data-text="413095 alfa eco bag 30x40 ast 8994016008216">
-        <td>19</td><td class="plu">413095</td><td>ALFA ECO BAG 30X40 AST</td><td class="barcode">8994016008216</td>
-        <td><input class="onhand" type="number" min="0" inputmode="numeric" placeholder="Stok"></td>
-        <td><input class="fisik" type="number" min="0" inputmode="numeric" placeholder="Fisik"></td><td class="selisih">—</td>
-      </tr>
-      <tr data-plu="414212" data-barcode="8993007003902" data-text="414212 indomilk kkm putih pch 535/545g 8993007003902">
-        <td>20</td><td class="plu">414212</td><td>INDOMILK KKM PUTIH PCH 535/545G</td><td class="barcode">8993007003902</td>
-        <td><input class="onhand" type="number" min="0" inputmode="numeric" placeholder="Stok"></td>
-        <td><input class="fisik" type="number" min="0" inputmode="numeric" placeholder="Fisik"></td><td class="selisih">—</td>
-      </tr>
-      <tr data-plu="414633" data-barcode="8994016008353" data-text="414633 alfa eco bag 38x45 ast 8994016008353">
-        <td>21</td><td class="plu">414633</td><td>ALFA ECO BAG 38X45 AST</td><td class="barcode">8994016008353</td>
-        <td><input class="onhand" type="number" min="0" inputmode="numeric" placeholder="Stok"></td>
-        <td><input class="fisik" type="number" min="0" inputmode="numeric" placeholder="Fisik"></td><td class="selisih">—</td>
-      </tr>
-      <tr data-plu="415196" data-barcode="8997204440393" data-text="415196 paroti krim messes (ar) 200g 8997204440393">
-        <td>22</td><td class="plu">415196</td><td>PAROTI KRIM MESSES (AR) 200G</td><td class="barcode">8997204440393</td>
-        <td><input class="onhand" type="number" min="0" inputmode="numeric" placeholder="Stok"></td>
-        <td><input class="fisik" type="number" min="0" inputmode="numeric" placeholder="Fisik"></td><td class="selisih">—</td>
-      </tr>
-      <tr data-plu="417804" data-barcode="8993200348312" data-text="417804 kanzler sgl ori 65g 8993200348312">
-        <td>23</td><td class="plu">417804</td><td>KANZLER SGL ORI 65G</td><td class="barcode">8993200348312</td>
-        <td><input class="onhand" type="number" min="0" inputmode="numeric" placeholder="Stok"></td>
-        <td><input class="fisik" type="number" min="0" inputmode="numeric" placeholder="Fisik"></td><td class="selisih">—</td>
-      </tr>
-      <tr data-plu="417805" data-barcode="8993200346318" data-text="417805 kanzler sgl keju 65g 8993200346318">
-        <td>24</td><td class="plu">417805</td><td>KANZLER SGL KEJU 65G</td><td class="barcode">8993200346318</td>
-        <td><input class="onhand" type="number" min="0" inputmode="numeric" placeholder="Stok"></td>
-        <td><input class="fisik" type="number" min="0" inputmode="numeric" placeholder="Fisik"></td><td class="selisih">—</td>
-      </tr>
-      <tr data-plu="418605" data-barcode="" data-text="418605 raw hot bean spot cup 8oz set ">
-        <td>25</td><td class="plu">418605</td><td>RAW HOT BEAN SPOT CUP 8OZ SET</td><td class="barcode"><span class="muted">—</span></td>
-        <td><input class="onhand" type="number" min="0" inputmode="numeric" placeholder="Stok"></td>
-        <td><input class="fisik" type="number" min="0" inputmode="numeric" placeholder="Fisik"></td><td class="selisih">—</td>
-      </tr>
-      <tr data-plu="421454" data-barcode="8994016009411" data-text="421454 alfamart fac tissue pack 220 8994016009411">
-        <td>26</td><td class="plu">421454</td><td>ALFAMART FAC TISSUE PACK 220</td><td class="barcode">8994016009411</td>
-        <td><input class="onhand" type="number" min="0" inputmode="numeric" placeholder="Stok"></td>
-        <td><input class="fisik" type="number" min="0" inputmode="numeric" placeholder="Fisik"></td><td class="selisih">—</td>
-      </tr>
-      <tr data-plu="421456" data-barcode="8994016009404" data-text="421456 alfamart fac tissue 400g 8994016009404">
-        <td>27</td><td class="plu">421456</td><td>ALFAMART FAC TISSUE 400G</td><td class="barcode">8994016009404</td>
-        <td><input class="onhand" type="number" min="0" inputmode="numeric" placeholder="Stok"></td>
-        <td><input class="fisik" type="number" min="0" inputmode="numeric" placeholder="Fisik"></td><td class="selisih">—</td>
-      </tr>
-      <tr data-plu="423992" data-barcode="8993200345717" data-text="423992 kanzler sgl hot 65g 8993200345717">
-        <td>28</td><td class="plu">423992</td><td>KANZLER SGL HOT 65G</td><td class="barcode">8993200345717</td>
-        <td><input class="onhand" type="number" min="0" inputmode="numeric" placeholder="Stok"></td>
-        <td><input class="fisik" type="number" min="0" inputmode="numeric" placeholder="Fisik"></td><td class="selisih">—</td>
-      </tr>
-      <tr data-plu="425651" data-barcode="8993007006552" data-text="425651 indomilk cokelat 6x115ml 8993007006552">
-        <td>29</td><td class="plu">425651</td><td>INDOMILK COKELAT 6X115ML</td><td class="barcode">8993007006552</td>
-        <td><input class="onhand" type="number" min="0" inputmode="numeric" placeholder="Stok"></td>
-        <td><input class="fisik" type="number" min="0" inputmode="numeric" placeholder="Fisik"></td><td class="selisih">—</td>
-      </tr>
-      <tr data-plu="432393" data-barcode="8998866202893" data-text="432393 golda cappuccino pet 200ml 8998866202893">
-        <td>30</td><td class="plu">432393</td><td>GOLDA CAPPUCCINO PET 200ML</td><td class="barcode">8998866202893</td>
-        <td><input class="onhand" type="number" min="0" inputmode="numeric" placeholder="Stok"></td>
-        <td><input class="fisik" type="number" min="0" inputmode="numeric" placeholder="Fisik"></td><td class="selisih">—</td>
-      </tr>
-      <tr data-plu="435578" data-barcode="8993200668243" data-text="435578 kanzler sgl gochujang 60g 8993200668243">
-        <td>31</td><td class="plu">435578</td><td>KANZLER SGL GOCHUJANG 60G</td><td class="barcode">8993200668243</td>
-        <td><input class="onhand" type="number" min="0" inputmode="numeric" placeholder="Stok"></td>
-        <td><input class="fisik" type="number" min="0" inputmode="numeric" placeholder="Fisik"></td><td class="selisih">—</td>
-      </tr>
-      <tr data-plu="435736" data-barcode="8993200068984" data-text="435736 kanzler bakso hot 48g 8993200068984">
-        <td>32</td><td class="plu">435736</td><td>KANZLER BAKSO HOT 48G</td><td class="barcode">8993200068984</td>
-        <td><input class="onhand" type="number" min="0" inputmode="numeric" placeholder="Stok"></td>
-        <td><input class="fisik" type="number" min="0" inputmode="numeric" placeholder="Fisik"></td><td class="selisih">—</td>
-      </tr>
-      <tr data-plu="440715" data-barcode="8809601379078" data-text="440715 glad2glow moist pomegranate 8809601379078">
-        <td>33</td><td class="plu">440715</td><td>GLAD2GLOW MOIST POMEGRANATE</td><td class="barcode">8809601379078</td>
-        <td><input class="onhand" type="number" min="0" inputmode="numeric" placeholder="Stok"></td>
-        <td><input class="fisik" type="number" min="0" inputmode="numeric" placeholder="Fisik"></td><td class="selisih">—</td>
-      </tr>
-      <tr data-plu="441258" data-barcode="8996001601051" data-text="441258 collagena steril can 189ml 8996001601051">
-        <td>34</td><td class="plu">441258</td><td>COLLAGENA STERIL CAN 189ML</td><td class="barcode">8996001601051</td>
-        <td><input class="onhand" type="number" min="0" inputmode="numeric" placeholder="Stok"></td>
-        <td><input class="fisik" type="number" min="0" inputmode="numeric" placeholder="Fisik"></td><td class="selisih">—</td>
-      </tr>
-      <tr data-plu="443194" data-barcode="8809618376543" data-text="443194 glad2glow fw bluberry 70ml 8809618376543">
-        <td>35</td><td class="plu">443194</td><td>GLAD2GLOW FW BLUBERRY 70ML</td><td class="barcode">8809618376543</td>
-        <td><input class="onhand" type="number" min="0" inputmode="numeric" placeholder="Stok"></td>
-        <td><input class="fisik" type="number" min="0" inputmode="numeric" placeholder="Fisik"></td><td class="selisih">—</td>
-      </tr>
-      <tr data-plu="443704" data-barcode="8993207230283" data-text="443704 fiesta rtg sosis spicykorea 8993207230283">
-        <td>36</td><td class="plu">443704</td><td>FIESTA RTG SOSIS SPICYKOREA</td><td class="barcode">8993207230283</td>
-        <td><input class="onhand" type="number" min="0" inputmode="numeric" placeholder="Stok"></td>
-        <td><input class="fisik" type="number" min="0" inputmode="numeric" placeholder="Fisik"></td><td class="selisih">—</td>
-      </tr>
-      <tr data-plu="445037" data-barcode="8809652637891" data-text="445037 glad2glow moist peach reti 8809652637891">
-        <td>37</td><td class="plu">445037</td><td>GLAD2GLOW MOIST PEACH RETI</td><td class="barcode">8809652637891</td>
-        <td><input class="onhand" type="number" min="0" inputmode="numeric" placeholder="Stok"></td>
-        <td><input class="fisik" type="number" min="0" inputmode="numeric" placeholder="Fisik"></td><td class="selisih">—</td>
-      </tr>
-      <tr data-plu="465695" data-barcode="8992752000150" data-text="465695 aqua air mnrl crt 48x200ml 8992752000150">
-        <td>38</td><td class="plu">465695</td><td>AQUA AIR MNRL CRT 48X200ML</td><td class="barcode">8992752000150</td>
-        <td><input class="onhand" type="number" min="0" inputmode="numeric" placeholder="Stok"></td>
-        <td><input class="fisik" type="number" min="0" inputmode="numeric" placeholder="Fisik"></td><td class="selisih">—</td>
-      </tr>
-      <tr data-plu="465771" data-barcode="8993200000005" data-text="465771 kanzler bakso ijiang 5? 8993200000005">
-        <td>39</td><td class="plu">465771</td><td>KANZLER BAKSO IJIANG 5?</td><td class="barcode">8993200000005</td>
-        <td><input class="onhand" type="number" min="0" inputmode="numeric" placeholder="Stok"></td>
-        <td><input class="fisik" type="number" min="0" inputmode="numeric" placeholder="Fisik"></td><td class="selisih">—</td>
-      </tr>
-      <tr data-plu="990055" data-barcode="8996001600269" data-text="990055 le minerale air mnrl pet 600ml 8996001600269">
-        <td>40</td><td class="plu">990055</td><td>LE MINERALE AIR MNRL PET 600ML</td><td class="barcode">8996001600269</td>
-        <td><input class="onhand" type="number" min="0" inputmode="numeric" placeholder="Stok"></td>
-        <td><input class="fisik" type="number" min="0" inputmode="numeric" placeholder="Fisik"></td><td class="selisih">—</td>
-      </tr></tbody>
-      </table>
-    </div>
-  </div>
-
-  <div class="card">
-    <button class="dark" onclick="resetData()">↻ Reset input stok/fisik</button>
-    <div class="help">Data input disimpan otomatis di browser perangkat ini. Gunakan <b>Export CSV</b> untuk dipindahkan ke spreadsheet.</div>
-  </div>
-
-  <!-- HASIL SO SECTION (DENGAN MULTIPLE INPUT & GROUPING) -->
-  <section id="hasil-so-section" class="card" style="border:2px solid #e53935; background:#fafafa;">
-    <h2 style="margin:0 0 14px;color:#c62828;font-size:20px;">📋 Form Hasil SO (Selisih)</h2>
-
-    <label style="display:block;font-weight:700;margin:10px 0 6px;">PIC / Petugas SO</label>
-    <input id="so-pic" type="text" placeholder="Masukkan nama PIC / petugas SO"
-      style="width:100%;box-sizing:border-box;padding:12px;border:1px solid #ccc;border-radius:9px;font-size:16px;">
-
-    <label style="display:block;font-weight:700;margin:12px 0 6px;">Tanggal SO</label>
-    <input id="so-date" type="date"
-      style="width:100%;box-sizing:border-box;padding:12px;border:1px solid #ccc;border-radius:9px;font-size:16px;">
-
-    <!-- PEMISAH ANTARA INFO UMUM & INPUT PRODUK -->
-    <hr style="border:0; border-top:1px dashed #ccc; margin: 20px 0;">
-    <div style="font-weight:700; color:#1d6fa5; margin-bottom:10px; font-size:16px;">🔍 Input Produk Selisih</div>
-
-    <label style="display:block;font-weight:700;margin:12px 0 6px;">Cari Produk</label>
-    <div class="custom-select-container" id="custom-select-container">
-      <input type="text" id="so-product-search" placeholder="🔎 Ketik nama produk / PLU..." autocomplete="off"
-        style="width:100%;box-sizing:border-box;padding:12px;border:1px solid #ccc;border-radius:9px;font-size:16px;">
-      <div class="dropdown-list" id="dropdown-list"></div>
-      <input type="hidden" id="so-product-hidden">
+  <div class="control-panel">
+    <h2>🛠️ Pengaturan</h2>
+    
+    <!-- FITUR BARU: TEMPLATE EXCEL -->
+    <div style="background: #f0fdf4; padding: 15px; border-radius: 8px; border: 1px solid #bbf7d0; margin-bottom: 20px;">
+      <h3 style="margin: 0 0 10px 0; font-size: 14px; color: #166534;">📊 Import Data via Excel</h3>
+      <p style="font-size: 12px; color: #14532d; margin-bottom: 10px; line-height: 1.4;">
+        Cara paling cepat! Download template di bawah, isi datanya di Excel/Spreadsheet, lalu upload kembali ke sini.
+      </p>
+      <button onclick="downloadExcelTemplate()" class="btn-excel-download">⬇️ Download Template Excel (.csv)</button>
+      
+      <label for="fileExcel" class="btn-excel-upload" style="display: block; text-align: center; padding: 12px; border-radius: 8px; cursor: pointer; font-weight: bold; font-size: 14px; color: white; margin-top: 10px;">
+        📤 Upload / Import File Excel
+      </label>
+      <input type="file" id="fileExcel" accept=".csv" style="display: none;" onchange="importExcelFile(event)">
     </div>
 
-    <!-- JENIS SELISIH & QTY -->
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px;">
+    <div class="control-group row">
       <div>
-        <label style="display:block;font-weight:700;margin-bottom:6px;">Jenis</label>
-        <select id="so-qty-type" style="width:100%;box-sizing:border-box;padding:12px;border:1px solid #ccc;border-radius:9px;font-size:15px; background:#fff;">
-          <option value="minus">➖ Minus (-)</option>
-          <option value="plus">➕ Plus (+)</option>
+        <label for="ukuranKertas">Kertas</label>
+        <select id="ukuranKertas" onchange="resetPageAndUpdate()">
+          <option value="A4">A4</option>
+          <option value="F4">F4 / Folio</option>
+          <option value="A5">A5</option>
         </select>
       </div>
       <div>
-        <label style="display:block;font-weight:700;margin-bottom:6px;">Qty Selisih</label>
-        <input id="so-qty" type="number" min="1" step="1" placeholder="Contoh: 2"
-          style="width:100%;box-sizing:border-box;padding:12px;border:1px solid #ccc;border-radius:9px;font-size:16px;">
+        <label for="gridKolom">Kolom</label>
+        <select id="gridKolom" onchange="resetPageAndUpdate()">
+          <option value="2" selected>2</option>
+          <option value="3">3</option>
+          <option value="4">4</option>
+        </select>
+      </div>
+      <div>
+        <label for="gridBaris">Baris</label>
+        <select id="gridBaris" onchange="resetPageAndUpdate()">
+          <option value="2">2</option>
+          <option value="3" selected>3</option>
+          <option value="4">4</option>
+          <option value="5">5</option>
+          <option value="6">6</option>
+        </select>
       </div>
     </div>
 
-    <button id="btn-add-item" type="button"
-      style="width:100%;margin-top:14px;padding:12px;border:0;border-radius:9px;background:#1d6fa5;color:white;font-size:15px;font-weight:700;">
-      ✚ Tambah ke Daftar
-    </button>
-
-    <!-- TABEL KERANJANG SEMENTARA -->
-    <div id="temp-table-container" style="display:none; margin-top:15px; background:#fff; border:1px solid #ddd; border-radius:9px; overflow:hidden;">
-      <table style="width:100%; border-collapse:collapse; font-size:13px;">
-        <thead style="background:#eef2f4;">
-          <tr>
-            <th style="padding:10px; text-align:left; border-bottom:1px solid #ddd;">Produk</th>
-            <th style="padding:10px; text-align:center; border-bottom:1px solid #ddd;">Qty</th>
-            <th style="padding:10px; text-align:center; border-bottom:1px solid #ddd;">✕</th>
-          </tr>
-        </thead>
-        <tbody id="temp-table-body"></tbody>
-      </table>
+    <div class="control-group row">
+      <div>
+        <label for="fontFamily">Jenis Font</label>
+        <select id="fontFamily" onchange="updatePreview()">
+          <option value="Bebas Neue" selected>Bebas Neue</option>
+          <option value="Impact">Impact (Original)</option>
+          <option value="Oswald">Oswald (Original)</option>
+          <option value="Anton">Anton</option>
+          <option value="Teko">Teko</option>
+          <option value="Alfa Slab One">Alfa Slab</option>
+          <option value="Black Ops One">Black Ops</option>
+          <option value="Rubik Mono One">Rubik Mono</option>
+          <option value="Passion One">Passion One</option>
+          <option value="Righteous">Righteous</option>
+          <option value="Permanent Marker">Permanent Marker</option>
+          <option value="Lobster">Lobster</option>
+          <option value="Montserrat">Montserrat</option>
+        </select>
+      </div>
+      <div>
+        <label for="skalaTeks">Skala Teks</label>
+        <select id="skalaTeks" onchange="updatePreview()">
+          <option value="1">Normal</option>
+          <option value="1.25" selected>Besar</option>
+          <option value="1.5">Sangat Besar</option>
+          <option value="1.75">Ekstra Besar</option>
+        </select>
+      </div>
     </div>
 
-    <hr style="border:0; border-top:1px dashed #ccc; margin: 20px 0;">
+    <div class="control-group">
+      <label for="jarakKotak">Jarak Antar Kotak (Spasi)</label>
+      <select id="jarakKotak" onchange="updatePreview()">
+        <option value="0">Rapat (0 mm)</option>
+        <option value="2">Sedang (2 mm)</option>
+        <option value="4" selected>Longgar (4 mm)</option>
+        <option value="6">Sangat Longgar (6 mm)</option>
+        <option value="8">Ekstra Longgar (8 mm)</option>
+      </select>
+    </div>
 
-    <label style="display:block;font-weight:700;margin:12px 0 6px;">Total Selisih Rupiah (Semua Produk)</label>
-    <input id="so-total-rupiah" type="number" placeholder="Contoh: 2500 (kosongkan jika tidak ada)"
-      style="width:100%;box-sizing:border-box;padding:12px;border:1px solid #ccc;border-radius:9px;font-size:16px; margin-bottom: 12px;">
+    <hr style="border: 1px solid #eee; margin: 15px 0;">
+    <h3 style="margin: 10px 0; font-size: 15px; color: #1e3a5f;">Header Promo (Global)</h3>
 
-    <label style="display:block;font-weight:700;margin:12px 0 6px;">Status Adjust SO</label>
-    <select id="so-adjust-status"
-      style="width:100%;box-sizing:border-box;padding:12px;border:1px solid #ccc;border-radius:9px;font-size:16px; background:#fff;">
-      <option value="">-- Pilih status --</option>
-      <option value="Belum di-adjust SO">❌ Belum di-adjust SO</option>
-      <option value="Sudah di-adjust SO">✅ Sudah di-adjust SO</option>
-    </select>
+    <div class="control-group">
+      <label for="namaPromo">Nama Promo</label>
+      <input type="text" id="namaPromo" value="" placeholder="Contoh: PROMO SUUEGEER!" oninput="updatePreview()">
+    </div>
+    <div class="control-group">
+      <label for="subPromo">Sub Promo</label>
+      <input type="text" id="subPromo" value="" placeholder="Contoh: Hemat Bangeett...! Guuy's" oninput="updatePreview()">
+    </div>
+    <div class="control-group">
+      <label for="syarat">Syarat & Ketentuan</label>
+      <input type="text" id="syarat" value="" placeholder="Contoh: BELANJA MINIMAL SENILAI RP 20RIBU BISA TEBUS*" oninput="updatePreview()">
+    </div>
+    <div class="control-group">
+      <label for="periode">Periode</label>
+      <input type="text" id="periode" value="" placeholder="Contoh: 01 - 15 Desember 2026" oninput="updatePreview()">
+    </div>
 
-    <button id="save-so-result" type="button"
-      style="width:100%;margin-top:14px;padding:13px;border:0;border-radius:9px;background:#e53935;color:white;font-size:16px;font-weight:700;">
-      💾 Simpan Laporan SO
-    </button>
+    <hr style="border: 1px solid #eee; margin: 15px 0;">
+    <h3 style="margin: 10px 0; font-size: 15px; color: #1e3a5f;">Daftar Produk</h3>
+    
+    <div class="produk-table-wrapper">
+      <table class="produk-table" id="tabelProduk">
+        <thead>
+          <tr>
+            <th style="width: 25%;">Produk</th>
+            <th style="width: 30%;">Varian</th>
+            <th style="width: 15%;">H. Normal</th>
+            <th style="width: 15%;">H. Promo</th>
+            <th style="width: 15%;">Satuan</th>
+            <th style="width: 8%;"></th>
+          </tr>
+        </thead>
+        <tbody id="tbodyProduk">
+        </tbody>
+      </table>
+    </div>
+    <button onclick="tambahProduk()" style="background: #10b981; margin-top: 10px;">+ Tambah Produk Manual</button>
 
-    <div id="so-result-list" style="margin-top:20px;"></div>
-  </section>
+    <div style="margin-top: 20px; border-top: 2px dashed #ccc; padding-top: 15px;">
+      <h3 style="margin: 0 0 10px 0; font-size: 14px; color: #1e3a5f;">Backup & Pulihkan Project</h3>
+      <button onclick="copyBackupCode()" class="btn-copy">📋 Backup Data (Copy Teks)</button>
+      <label for="pasteArea" style="margin-top: 15px;">Pulihkan Data (Paste di sini):</label>
+      <textarea id="pasteArea" rows="3" placeholder="Tempel kode backup di sini..."></textarea>
+      <button onclick="restoreFromPaste()" class="btn-paste">🔄 Pulihkan Data (Paste)</button>
+    </div>
 
+    <button onclick="generatePDF()" style="margin-top: 20px; padding: 14px; font-size: 16px;">🖨️ Download PDF</button>
+    <button onclick="resetData()" class="btn-reset">🗑️ Reset Semua Data (Mulai dari 0)</button>
+  </div>
+
+  <div class="preview-area">
+    <div class="preview-title">Preview Template</div>
+    <div class="page-nav" id="pageNav" style="display: none;">
+      <button onclick="prevPage()">⬅️ Sebelumnya</button>
+      <span class="page-info" id="pageInfo">Halaman 1 dari 1</span>
+      <button onclick="nextPage()">Berikutnya ➡️</button>
+    </div>
+    <div class="pdf-wrapper-mobile">
+      <div id="pagesContainer"></div>
+    </div>
+  </div>
+  
 </div>
 
 <script>
-// SCRIPT TABEL UTAMA STOK & FISIK
-const tbody=document.querySelector('#tbl tbody');
-const rows=[...tbody.querySelectorAll('tr')];
-const scan=document.querySelector('#scan');
-const search=document.querySelector('#search');
-const KEY='so_rak_979_v1';
+  const { jsPDF } = window.jspdf;
+  const ukuranKertas = { 'A4': { w: 210, h: 297 }, 'F4': { w: 215, h: 330 }, 'A5': { w: 148, h: 210 } };
+  const defaultProducts = [{ nama: "", varian: "", hNormal: "", hPromo: "", satuan: "" }];
 
-function saveLocal(){
-  const data=rows.map(r=>({
-    onhand:r.querySelector('.onhand').value,
-    fisik:r.querySelector('.fisik').value
-  }));
-  localStorage.setItem(KEY,JSON.stringify(data));
-  updateStats();
-}
-function loadLocal(){
-  try{
-    const data=JSON.parse(localStorage.getItem(KEY)||'[]');
-    data.forEach((x,i)=>{
-      if(rows[i]){
-        rows[i].querySelector('.onhand').value=x.onhand||'';
-        rows[i].querySelector('.fisik').value=x.fisik||'';
-        calc(rows[i]);
-      }
-    });
-  }catch(e){}
-  updateStats();
-}
-function calc(r){
-  const a=r.querySelector('.onhand').value;
-  const f=r.querySelector('.fisik').value;
-  const out=r.querySelector('.selisih');
-  if(a===''||f===''){out.textContent='—';out.className='selisih';r.classList.remove('done');return;}
-  const d=Number(f)-Number(a);
-  out.textContent=(d>0?'+ ':'')+d;
-  out.className='selisih '+(d<0?'minus':d>0?'plus':'');
-  r.classList.add('done');
-}
-function updateStats(){
-  let filled=0,total=0;
-  rows.forEach(r=>{
-    const a=r.querySelector('.onhand').value, f=r.querySelector('.fisik').value;
-    if(a!==''||f!=='') filled++;
-    if(a!==''&&f!=='') total += Number(f)-Number(a);
-  });
-  document.querySelector('#filled').textContent=filled;
-  document.querySelector('#total').textContent=total;
-  document.querySelector('#shown').textContent=rows.filter(r=>r.style.display!=='none').length;
-}
-rows.forEach(r=>{
-  r.querySelectorAll('input').forEach(inp=>inp.addEventListener('input',()=>{calc(r);saveLocal()}));
-  r.querySelector('.onhand').addEventListener('keydown',e=>{
-    if(e.key==='Enter'){e.preventDefault();r.querySelector('.fisik').focus();r.querySelector('.fisik').select();}
-  });
-  r.querySelector('.fisik').addEventListener('keydown',e=>{
-    if(e.key==='Enter'){e.preventDefault();saveLocal();focusScan();}
-  });
-});
-function focusScan(){scan.focus();scan.select();window.scrollTo({top:0,behavior:'smooth'})}
-function scanNow(){
-  const q=scan.value.trim().toLowerCase();
-  if(!q)return;
-  const r=rows.find(x=>x.dataset.barcode===q || x.dataset.plu===q);
-  if(!r){alert('Barcode/PLU tidak ditemukan di daftar Rak 979.');scan.select();return;}
-  rows.forEach(x=>x.style.outline='');
-  r.style.display='';
-  r.style.outline='3px solid #22a060';
-  r.scrollIntoView({behavior:'smooth',block:'center'});
-  setTimeout(()=>r.querySelector('.onhand').focus(),350);
-  scan.value='';
-}
-scan.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();scanNow()}});
-search.addEventListener('input',()=>{
-  const q=search.value.toLowerCase().trim();
-  rows.forEach(r=>r.style.display=!q||r.dataset.text.includes(q)?'':'none');
-  updateStats();
-});
-function exportCSV(){
-  const lines=[['NO','PLU','DESCRIPTION','BARCODE','STOK/ON HAND','FISIK','SELISIH']];
-  rows.forEach((r,i)=>{
-    const a=r.querySelector('.onhand').value, f=r.querySelector('.fisik').value;
-    const d=(a!==''&&f!=='')?Number(f)-Number(a):'';
-    lines.push([i+1,r.querySelector('.plu').textContent,r.children[2].textContent,r.querySelector('.barcode').textContent.trim(),a,f,d]);
-  });
-  const csv=lines.map(row=>row.map(v=>'"'+String(v).replaceAll('"','""')+'"').join(',')).join('\n');
-  const blob=new Blob([csv],{type:'text/csv;charset=utf-8'});
-  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='SO_Rak_979.csv';a.click();
-  setTimeout(()=>URL.revokeObjectURL(a.href),1000);
-}
-function resetData(){
-  if(!confirm('Hapus semua input stok dan fisik Rak 979?'))return;
-  localStorage.removeItem(KEY);
-  rows.forEach(r=>{r.querySelector('.onhand').value='';r.querySelector('.fisik').value='';calc(r)});
-  updateStats();focusScan();
-}
-
-let cameraStream=null, cameraTimer=null, cameraBusy=false;
-const cameraPanel=document.querySelector('#cameraPanel');
-const cameraVideo=document.querySelector('#cameraVideo');
-const cameraStatus=document.querySelector('#cameraStatus');
-
-async function startCamera(){
-  if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){
-    alert('Browser ini tidak mengizinkan akses kamera. Coba Chrome/Edge terbaru atau gunakan input scanner.');
-    return;
-  }
-  cameraPanel.hidden=false;
-  cameraStatus.textContent='Meminta izin kamera...';
-  try{
-    cameraStream=await navigator.mediaDevices.getUserMedia({
-      video:{facingMode:{ideal:'environment'},width:{ideal:1280},height:{ideal:720}},
-      audio:false
-    });
-    cameraVideo.srcObject=cameraStream;
-    await cameraVideo.play();
-    cameraStatus.textContent='Arahkan kamera ke barcode...';
-    cameraBusy=false;
-    if('BarcodeDetector' in window){
-      const formats=await BarcodeDetector.getSupportedFormats().catch(()=>[]);
-      const wanted=['ean_13','ean_8','upc_a','upc_e','code_128','code_39','itf'];
-      const use=wanted.filter(x=>formats.includes(x));
-      window._barcodeDetector=new BarcodeDetector(use.length?{formats:use}:undefined);
-      cameraTimer=setInterval(scanCameraFrame,250);
-    }else{
-      cameraStatus.textContent='Browser tidak mendukung scanner barcode kamera. Gunakan Chrome terbaru atau tombol Cari.';
-    }
-  }catch(err){
-    cameraPanel.hidden=true;
-    alert('Kamera tidak bisa dibuka. Pastikan izin kamera diberikan pada browser.');
-  }
-}
-async function scanCameraFrame(){
-  if(cameraBusy || !cameraVideo.videoWidth || !window._barcodeDetector)return;
-  cameraBusy=true;
-  try{
-    const codes=await window._barcodeDetector.detect(cameraVideo);
-    if(codes && codes.length){
-      const value=(codes[0].rawValue||'').trim();
-      if(value){
-        cameraStatus.textContent='Barcode: '+value;
-        scan.value=value;
-        stopCamera();
-        scanNow();
-      }
-    }
-  }catch(e){}
-  cameraBusy=false;
-}
-function stopCamera(){
-  if(cameraTimer){clearInterval(cameraTimer);cameraTimer=null;}
-  if(cameraStream){cameraStream.getTracks().forEach(t=>t.stop());cameraStream=null;}
-  cameraVideo.srcObject=null;
-  cameraPanel.hidden=true;
-  cameraBusy=false;
-}
-window.addEventListener('pagehide',stopCamera);
-
-loadLocal();
-focusScan();
-</script>
-
-<script>
-// SCRIPT FORM HASIL SO (MULTIPLE INPUT + EDIT/HAPUS)
-(function () {
-  const pic = document.getElementById('so-pic');
-  const date = document.getElementById('so-date');
-  const qtyType = document.getElementById('so-qty-type');
-  const qty = document.getElementById('so-qty');
-  const totalRupiah = document.getElementById('so-total-rupiah');
-  const adjust = document.getElementById('so-adjust-status');
-  
-  const btnAddItem = document.getElementById('btn-add-item');
-  const save = document.getElementById('save-so-result');
-  const list = document.getElementById('so-result-list');
-  
-  const searchInput = document.getElementById('so-product-search');
-  const dropdownList = document.getElementById('dropdown-list');
-  const hiddenInput = document.getElementById('so-product-hidden');
-  const container = document.getElementById('custom-select-container');
-
-  const tempContainer = document.getElementById('temp-table-container');
-  const tempBody = document.getElementById('temp-table-body');
-  
-  let tempItems = [];
-  let editingSessionId = null; // Menandai jika sedang mode Edit
-
-  if (!searchInput) return;
-
-  // Default tanggal hari ini
-  if (date) date.value = new Date().toISOString().slice(0, 10);
-
-  // Ambil data produk dari tabel
   let products = [];
-  document.querySelectorAll('table tbody tr').forEach((tr, i) => {
-    const cells = [...tr.querySelectorAll('td')].map(x => x.textContent.trim());
-    if (cells.length >= 3) {
-      const pluCell = cells.find(x => /^\d{3,}$/.test(x.replace(/\s/g,'')));
-      if (pluCell) {
-        const nameCell = cells.find(x => x.length > 4 && !/^\d+$/.test(x.replace(/\s/g,'')));
-        if (nameCell) products.push({no: i+1, plu: pluCell, name: nameCell});
+  let currentPage = 1;
+  let totalPages = 1;
+
+  function showToast(message, isError = false) {
+    const toast = document.getElementById('toast');
+    toast.textContent = message;
+    toast.className = 'toast show' + (isError ? ' error' : '');
+    setTimeout(() => { toast.className = 'toast'; }, 3000);
+  }
+
+  // --- FUNGSI DOWNLOAD TEMPLATE EXCEL (.CSV) ---
+  function downloadExcelTemplate() {
+    // Buat teks CSV dengan header dan contoh baris
+    const csvContent = 
+      "Nama Produk,Varian,Harga Normal,Harga Promo,Satuan\n" +
+      "MILKOW,Actigrow 1+ 900g,75500,62900,/Pcs\n" +
+      "FRISIAN FLAG,Skm Cokelat 535g,19500,14500,/Pcs";
+      
+    // Tambahkan BOM agar Excel bisa membaca karakter dengan benar
+    const blob = new Blob(["\uFEFF" + csvContent], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = "Template_Produk_Promo.csv";
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+    
+    showToast("✅ Template Excel berhasil didownload!");
+  }
+
+  // --- FUNGSI IMPORT FILE EXCEL (.CSV) ---
+  function importExcelFile(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+
+    const reader = new FileReader();
+    reader.onload = function(e) {
+      try {
+        const text = e.target.result;
+        // Pisahkan berdasarkan baris baru
+        const lines = text.split(/\r?\n/).filter(line => line.trim() !== '');
+        
+        let addedCount = 0;
+        let newProducts = [];
+
+        // Mulai dari index 1 untuk melewati baris judul (Header)
+        for (let i = 1; i < lines.length; i++) {
+          const line = lines[i];
+          // Pisahkan berdasarkan koma (karena ini CSV)
+          const parts = line.split(',').map(s => s.trim().replace(/^"|"$/g, '')); // Hapus tanda kutip jika ada
+          
+          if (parts.length >= 4) {
+            newProducts.push({
+              nama: parts[0] || "",
+              varian: parts[1] || "",
+              hNormal: parts[2].replace(/[^0-9]/g, ''), // Hanya ambil angka
+              hPromo: parts[3].replace(/[^0-9]/g, ''),
+              satuan: parts[4] || ""
+            });
+            addedCount++;
+          }
+        }
+
+        if (addedCount > 0) {
+          products = newProducts; // Timpa tabel lama dengan data baru
+          renderTable();
+          resetPageAndUpdate();
+          showToast(`✅ Berhasil mengimport ${addedCount} produk dari Excel!`);
+        } else {
+          showToast("❌ File kosong atau format tidak sesuai.", true);
+        }
+
+      } catch (err) {
+        console.error(err);
+        showToast("❌ Gagal membaca file. Pastikan formatnya .csv", true);
       }
-    }
-  });
-
-  // Fungsi Pencarian Produk
-  function populateDropdown(filterText = '') {
-    dropdownList.innerHTML = '';
-    const filtered = products.filter(p => {
-      const searchStr = `${p.no} ${p.plu} ${p.name}`.toLowerCase();
-      return searchStr.includes(filterText.toLowerCase());
-    });
-
-    if (filtered.length === 0) {
-      dropdownList.innerHTML = '<div style="padding:12px 14px;color:#999;font-size:14px;">❌ Produk tidak ditemukan</div>';
-    } else {
-      filtered.forEach(p => {
-        const div = document.createElement('div');
-        div.className = 'dropdown-item';
-        div.textContent = `${p.name} — PLU ${p.plu}`;
-        div.addEventListener('click', () => {
-          searchInput.value = div.textContent;
-          hiddenInput.value = JSON.stringify({no: p.no, plu: p.plu, name: p.name});
-          dropdownList.style.display = 'none';
-        });
-        dropdownList.appendChild(div);
-      });
-    }
-  }
-
-  searchInput.addEventListener('focus', () => {
-    populateDropdown(searchInput.value);
-    dropdownList.style.display = 'block';
-  });
-
-  searchInput.addEventListener('input', (e) => {
-    populateDropdown(e.target.value);
-    dropdownList.style.display = 'block';
-    hiddenInput.value = ''; 
-  });
-
-  document.addEventListener('click', (e) => {
-    if (!container.contains(e.target)) {
-      dropdownList.style.display = 'none';
-    }
-  });
-
-  // Render Tabel Sementara
-  function renderTempItems() {
-    if (tempItems.length === 0) {
-      tempContainer.style.display = 'none';
-      tempBody.innerHTML = '';
-      return;
-    }
-    
-    tempContainer.style.display = 'block';
-    tempBody.innerHTML = tempItems.map((item, index) => {
-      const typeSign = item.type === 'plus' ? '+' : '-';
-      const typeColor = item.type === 'plus' ? '#148a45' : '#d92727';
-      return `
-      <tr>
-        <td style="padding:10px; border-bottom:1px solid #ddd; line-height:1.3;">
-          <strong>${item.name}</strong><br>
-          <span style="font-size:11px; color:#666;">PLU: ${item.plu}</span>
-        </td>
-        <td style="padding:10px; text-align:center; border-bottom:1px solid #ddd; font-weight:bold; color:${typeColor};">
-          ${typeSign} ${item.qty}
-        </td>
-        <td style="padding:10px; text-align:center; border-bottom:1px solid #ddd;">
-          <button type="button" onclick="window.removeTempItem(${index})" style="background:transparent; border:none; color:#d92727; font-size:16px; cursor:pointer; padding:0;">🗑️</button>
-        </td>
-      </tr>
-    `}).join('');
-  }
-
-  window.removeTempItem = function(index) {
-    tempItems.splice(index, 1);
-    renderTempItems();
-  };
-
-  // AKSI: Tambah Item ke Daftar
-  btnAddItem.addEventListener('click', () => {
-    if (!hiddenInput.value) return alert('Pilih produk dari daftar pencarian terlebih dahulu.');
-    if (!qty.value || Number(qty.value) <= 0) return alert('Isi Qty selisih terlebih dahulu.');
-
-    const p = JSON.parse(hiddenInput.value);
-    tempItems.push({
-      plu: p.plu,
-      name: p.name,
-      type: qtyType.value, // "plus" atau "minus"
-      qty: Number(qty.value)
-    });
-
-    qty.value = '';
-    searchInput.value = ''; 
-    hiddenInput.value = '';
-    
-    renderTempItems();
-  });
-
-  // Render Laporan Tersimpan
-  function renderFinalList() {
-    const data = JSON.parse(localStorage.getItem('so979_sessions') || '[]');
-    if (!data.length) {
-      list.innerHTML = '<div style="padding:12px;background:#f7f7f7;border-radius:9px;color:#666;text-align:center;">Belum ada hasil SO yang disimpan.</div>';
-      return;
-    }
-    
-    list.innerHTML = data.reverse().map((session) => {
-      const itemsHtml = session.items.map(item => {
-        const typeSign = item.type === 'plus' ? '+' : '-';
-        const typeColor = item.type === 'plus' ? '#148a45' : '#d92727';
-        return `
-        <div style="display:flex; justify-content:space-between; padding:6px 0; border-bottom:1px dashed #eee;">
-          <div style="flex:1; padding-right:10px;">
-            <div style="font-size:13px; font-weight:bold; color:#444;">${item.name}</div>
-            <div style="font-size:11px; color:#888;">PLU: ${item.plu}</div>
-          </div>
-          <div style="text-align:right;">
-            <div style="font-size:13px; font-weight:bold; color:${typeColor};">${typeSign} ${item.qty} pcs</div>
-          </div>
-        </div>
-        `;
-      }).join('');
-
-      return `
-      <div style="padding:14px; margin-bottom:12px; border:1px solid #d8dde1; border-radius:9px; background:#fff; box-shadow:0 2px 4px rgba(0,0,0,0.03);">
-        <div style="display:flex; justify-content:space-between; margin-bottom:8px;">
-          <span style="font-size:13px; color:#666;">Tgl: <b>${session.date}</b></span>
-          <span style="font-size:13px; color:#666;">PIC: <b>${session.pic}</b></span>
-        </div>
-        <div style="margin-bottom:10px; font-size:14px;">
-          Status: <b>${session.adjust}</b>
-        </div>
-        <div style="background:#f9f9f9; padding:8px 12px; border-radius:6px; border:1px solid #eee;">
-          ${itemsHtml}
-          <div style="display:flex; justify-content:space-between; margin-top:8px; padding-top:8px; border-top:2px solid #ddd; font-weight:bold; font-size:14px;">
-             <span>Total Selisih Rp:</span>
-             <span>Rp ${Number(session.totalRupiah||0).toLocaleString('id-ID')}</span>
-          </div>
-        </div>
-        <div style="display:flex; gap:8px; margin-top:10px; border-top:1px solid #eee; padding-top:10px;">
-           <button onclick="window.editSession(${session.id})" style="flex:1; padding:8px; background:#f0ad4e; color:#fff; border:none; border-radius:6px; cursor:pointer; font-weight:bold;">✏️ Edit</button>
-           <button onclick="window.deleteSession(${session.id})" style="flex:1; padding:8px; background:#d9534f; color:#fff; border:none; border-radius:6px; cursor:pointer; font-weight:bold;">🗑️ Hapus</button>
-        </div>
-      </div>
-    `}).join('');
-  }
-
-  // Fungsi Edit (Naikkan kembali data ke form)
-  window.editSession = function(id) {
-    const sessions = JSON.parse(localStorage.getItem('so979_sessions') || '[]');
-    const session = sessions.find(s => s.id === id);
-    if(!session) return;
-
-    pic.value = session.pic;
-    date.value = session.date;
-    totalRupiah.value = session.totalRupiah || '';
-    adjust.value = session.adjust;
-    
-    // Copy item ke keranjang sementara
-    tempItems = [...session.items];
-    renderTempItems();
-    
-    // Tandai id yang sedang di edit & ubah teks tombol
-    editingSessionId = session.id;
-    save.innerHTML = '💾 Update Laporan SO';
-    save.style.background = '#f0ad4e'; // Warna orange untuk indikator edit
-    
-    // Gulir perlahan ke atas (area form)
-    document.getElementById('hasil-so-section').scrollIntoView({behavior: 'smooth', block: 'start'});
-  };
-
-  // Fungsi Hapus Laporan
-  window.deleteSession = function(id) {
-    if(!confirm('Apakah kamu yakin ingin menghapus laporan SO ini secara permanen?')) return;
-    
-    let sessions = JSON.parse(localStorage.getItem('so979_sessions') || '[]');
-    sessions = sessions.filter(s => s.id !== id);
-    localStorage.setItem('so979_sessions', JSON.stringify(sessions));
-    
-    renderFinalList();
-  };
-
-  // AKSI: Simpan / Update Laporan
-  save.addEventListener('click', () => {
-    if (!pic.value.trim()) return alert('Isi PIC / Petugas SO terlebih dahulu.');
-    if (!date.value) return alert('Pilih tanggal SO terlebih dahulu.');
-    if (tempItems.length === 0) return alert('Belum ada produk selisih yang ditambahkan ke daftar.');
-    if (!adjust.value) return alert('Pilih status Adjust SO.');
-
-    let sessions = JSON.parse(localStorage.getItem('so979_sessions') || '[]');
-    
-    const newSessionData = {
-      id: editingSessionId ? editingSessionId : Date.now(),
-      pic: pic.value.trim(),
-      date: date.value,
-      adjust: adjust.value,
-      totalRupiah: Number(totalRupiah.value) || 0,
-      items: [...tempItems]
     };
+    
+    reader.readAsText(file);
+    event.target.value = ''; // Reset agar bisa upload file yang sama
+  }
 
-    if (editingSessionId) {
-      // Jika mode update, timpa data lama dengan data baru
-      const index = sessions.findIndex(s => s.id === editingSessionId);
-      if(index > -1) sessions[index] = newSessionData;
-      alert('Laporan SO berhasil di-update!');
-    } else {
-      // Jika simpan baru
-      sessions.push(newSessionData);
-      alert('Laporan SO berhasil disimpan!');
+  // --- FUNGSI NAVIGASI ---
+  function nextPage() { if (currentPage < totalPages) { currentPage++; updateNav(); } }
+  function prevPage() { if (currentPage > 1) { currentPage--; updateNav(); } }
+  function updateNav() {
+    document.getElementById('pageInfo').textContent = `Halaman ${currentPage} dari ${totalPages}`;
+    document.querySelectorAll('.pdf-page').forEach((el, index) => {
+      if (index + 1 === currentPage) el.classList.add('active');
+      else el.classList.remove('active');
+    });
+  }
+  function resetPageAndUpdate() { currentPage = 1; updatePreview(); }
+
+  function copyBackupCode() {
+    const data = {
+      ukuranKertas: document.getElementById('ukuranKertas').value, gridKolom: document.getElementById('gridKolom').value,
+      gridBaris: document.getElementById('gridBaris').value, fontFamily: document.getElementById('fontFamily').value,
+      skalaTeks: document.getElementById('skalaTeks').value, jarakKotak: document.getElementById('jarakKotak').value,
+      namaPromo: document.getElementById('namaPromo').value, subPromo: document.getElementById('subPromo').value,
+      syarat: document.getElementById('syarat').value, periode: document.getElementById('periode').value, products: products
+    };
+    const textCode = btoa(unescape(encodeURIComponent(JSON.stringify(data))));
+    navigator.clipboard.writeText(textCode).then(() => {
+      showToast("✅ Kode backup berhasil disalin!");
+      document.getElementById('pasteArea').value = textCode;
+    }).catch(err => {
+      document.getElementById('pasteArea').value = textCode;
+      showToast("⚠️ Silakan copy manual teks di kotak bawah.", true);
+    });
+  }
+
+  function restoreFromPaste() {
+    const code = document.getElementById('pasteArea').value.trim();
+    if (!code) { showToast("⚠️ Kotak paste masih kosong!", true); return; }
+    try {
+      const decoded = decodeURIComponent(escape(atob(code)));
+      const data = JSON.parse(decoded);
+      if (!data.products) throw new Error("Format data tidak valid");
+      document.getElementById('ukuranKertas').value = data.ukuranKertas || 'A4';
+      document.getElementById('gridKolom').value = data.gridKolom || '2';
+      document.getElementById('gridBaris').value = data.gridBaris || '3';
+      document.getElementById('fontFamily').value = data.fontFamily || 'Bebas Neue';
+      document.getElementById('skalaTeks').value = data.skalaTeks || '1.25';
+      document.getElementById('jarakKotak').value = data.jarakKotak || '4';
+      document.getElementById('namaPromo').value = data.namaPromo || '';
+      document.getElementById('subPromo').value = data.subPromo || '';
+      document.getElementById('syarat').value = data.syarat || '';
+      document.getElementById('periode').value = data.periode || '';
+      products = data.products;
+      renderTable();
+      resetPageAndUpdate();
+      showToast("✅ Data berhasil dipulihkan!");
+      document.getElementById('pasteArea').value = "";
+    } catch (err) {
+      showToast("❌ Kode tidak valid atau rusak!", true);
     }
-    
-    localStorage.setItem('so979_sessions', JSON.stringify(sessions));
-    
-    // Reset Form & UI
-    tempItems = [];
-    renderTempItems();
-    totalRupiah.value = '';
-    adjust.value = '';
-    editingSessionId = null;
-    save.innerHTML = '💾 Simpan Laporan SO';
-    save.style.background = '#e53935'; // Kembalikan ke warna merah standar
-    
-    renderFinalList();
-  });
+  }
 
-  // Render list pertama kali web dimuat
-  renderFinalList();
-})();
+  function resetData() {
+    document.getElementById('ukuranKertas').value = 'A4';
+    document.getElementById('gridKolom').value = '2';
+    document.getElementById('gridBaris').value = '3';
+    document.getElementById('fontFamily').value = 'Bebas Neue';
+    document.getElementById('skalaTeks').value = '1.25';
+    document.getElementById('jarakKotak').value = '4';
+    document.getElementById('namaPromo').value = '';
+    document.getElementById('subPromo').value = '';
+    document.getElementById('syarat').value = '';
+    document.getElementById('periode').value = '';
+    products = [{ nama: "", varian: "", hNormal: "", hPromo: "", satuan: "" }];
+    renderTable();
+    resetPageAndUpdate();
+    showToast("🗑️ Data berhasil dikosongkan!");
+  }
+
+  function renderTable() {
+    const tbody = document.getElementById('tbodyProduk');
+    tbody.innerHTML = '';
+    products.forEach((p, index) => {
+      const tr = document.createElement('tr');
+      
+      const fields = ['nama', 'varian', 'hNormal', 'hPromo', 'satuan'];
+      fields.forEach(field => {
+        const td = document.createElement('td');
+        const input = document.createElement('input');
+        input.type = (field === 'hNormal' || field === 'hPromo') ? 'number' : 'text';
+        input.value = p[field] || '';
+        if (field === 'satuan') input.placeholder = '/Pcs';
+        input.oninput = (e) => { products[index][field] = e.target.value; updatePreview(); };
+        td.appendChild(input); tr.appendChild(td);
+      });
+
+      const tdHapus = document.createElement('td');
+      const btnHapus = document.createElement('button');
+      btnHapus.className = 'btn-hapus';
+      btnHapus.textContent = 'X';
+      btnHapus.onclick = () => hapusProduk(index);
+      tdHapus.appendChild(btnHapus); tr.appendChild(tdHapus);
+      
+      tbody.appendChild(tr);
+    });
+  }
+
+  function tambahProduk() {
+    products.push({ nama: "", varian: "", hNormal: "", hPromo: "", satuan: "" });
+    renderTable();
+    updatePreview();
+  }
+
+  function hapusProduk(index) {
+    if (products.length <= 1) { showToast("⚠️ Minimal harus ada 1 produk!", true); return; }
+    products.splice(index, 1);
+    renderTable();
+    updatePreview();
+  }
+
+  function updatePreview() {
+    const paperType = document.getElementById('ukuranKertas').value;
+    const cols = parseInt(document.getElementById('gridKolom').value);
+    const rows = parseInt(document.getElementById('gridBaris').value);
+    const paper = ukuranKertas[paperType];
+    const pagesContainer = document.getElementById('pagesContainer');
+    const pageNav = document.getElementById('pageNav');
+    
+    const gap = parseInt(document.getElementById('jarakKotak').value);
+    const slotsPerPage = cols * rows;
+
+    const namaPromo = document.getElementById('namaPromo').value;
+    const subPromo = document.getElementById('subPromo').value;
+    const syarat = document.getElementById('syarat').value;
+    const periode = document.getElementById('periode').value;
+    const fontFamily = document.getElementById('fontFamily').value; 
+    const skalaTeks = parseFloat(document.getElementById('skalaTeks').value);
+
+    const formatRp = (num) => {
+      if (!num || num === "") return "";
+      return new Intl.NumberFormat('id-ID').format(num);
+    };
+    
+    let fontBase = ((paper.w / cols) / 13) * skalaTeks; 
+    if (gap > 0) fontBase *= 0.95;
+
+    totalPages = Math.ceil(products.length / slotsPerPage);
+    if (totalPages === 0) totalPages = 1;
+    if (currentPage > totalPages) currentPage = totalPages;
+
+    if (totalPages > 1) {
+      pageNav.style.display = 'flex';
+      document.getElementById('pageInfo').textContent = `Halaman ${currentPage} dari ${totalPages}`;
+    } else {
+      pageNav.style.display = 'none';
+    }
+
+    pagesContainer.innerHTML = '';
+
+    for (let p = 1; p <= totalPages; p++) {
+      const pageDiv = document.createElement('div');
+      pageDiv.className = `pdf-page ${p === currentPage ? 'active' : ''}`;
+      pageDiv.id = `page-${p}`;
+      
+      pageDiv.style.width = paper.w + 'mm';
+      pageDiv.style.height = paper.h + 'mm';
+      pageDiv.style.gridTemplateColumns = `repeat(${cols}, 1fr)`;
+      pageDiv.style.gridTemplateRows = `repeat(${rows}, 1fr)`;
+      pageDiv.style.gap = `${gap}mm`;
+      pageDiv.style.padding = `${gap}mm`;
+
+      let pageContent = '';
+
+      for (let i = 0; i < slotsPerPage; i++) {
+        const globalIndex = ((p - 1) * slotsPerPage) + i;
+        const prod = products[globalIndex];
+        const prodData = prod || { nama: "", varian: "", hNormal: "", hPromo: "", satuan: "" };
+
+        let hargaCoretHTML = '';
+        if (prodData.hNormal && prodData.hNormal !== "") {
+          hargaCoretHTML = `
+            <div class="price-normal-strike" style="font-family: '${fontFamily}', sans-serif; font-size:${fontBase*2.2}pt">
+              ${formatRp(prodData.hNormal)}
+            </div>
+          `;
+        }
+
+        let satuanHTML = '';
+        if (prodData.satuan && prodData.satuan.trim() !== "") {
+          satuanHTML = `<span class="price-note" style="font-size:${fontBase*2.4}pt">${prodData.satuan}</span>`;
+        }
+
+        let nominal = prodData.hPromo && prodData.hPromo !== "0" ? formatRp(prodData.hPromo) : "";
+        let currency = prodData.hPromo && prodData.hPromo !== "0" ? "Rp" : "";
+        
+        let hargaPromoHTML = `
+          <div class="price-container">
+            <span class="currency" style="font-family: '${fontFamily}', sans-serif; font-size:${fontBase*2}pt">${currency}</span>
+            <span class="price-promo" style="font-family: '${fontFamily}', sans-serif; font-size:${fontBase*6}pt">${nominal}</span>
+            ${satuanHTML}
+          </div>
+        `;
+
+        pageContent += `
+          <div class="promo-card">
+            <div class="card-header">
+              <div class="promo-title" style="font-family: '${fontFamily}', sans-serif; font-size:${fontBase*2.7}pt">${namaPromo}</div>
+              <div class="promo-subtitle" style="font-size:${fontBase*1}pt">${subPromo}</div>
+            </div>
+            <div class="product-name" style="font-family: '${fontFamily}', sans-serif; font-size:${fontBase*2.4}pt">${prodData.nama}</div>
+            <div class="product-variant" style="font-size:${fontBase*1.1}pt">${prodData.varian}</div>
+            
+            <div style="width: 100%; display: flex; flex-direction: column; justify-content: center; align-items: center; margin-top: auto; margin-bottom: 1mm;">
+              ${hargaCoretHTML}
+              ${hargaPromoHTML}
+            </div>
+            
+            <div class="card-footer">
+              <div class="terms" style="font-size:${fontBase*0.7}pt">${syarat}</div>
+              <div class="period" style="font-size:${fontBase*0.7}pt">PERIODE : ${periode}</div>
+            </div>
+          </div>
+        `;
+      }
+      pageDiv.innerHTML = pageContent;
+      pagesContainer.appendChild(pageDiv);
+    }
+  }
+
+  async function generatePDF() {
+    const paperType = document.getElementById('ukuranKertas').value;
+    const paper = ukuranKertas[paperType];
+
+    await document.fonts.ready;
+    showToast("⏳ Sedang memproses PDF...");
+
+    try {
+      const pdf = new jsPDF('p', 'mm', [paper.w, paper.h]);
+      const pageElements = document.querySelectorAll('.pdf-page');
+
+      for (let i = 0; i < pageElements.length; i++) {
+        const element = pageElements[i];
+        const originalClass = element.className;
+        element.style.display = 'grid';
+        element.classList.add('active'); 
+        element.style.zoom = '1'; 
+        
+        const canvas = await html2canvas(element, { scale: 3, useCORS: true, logging: false, backgroundColor: '#ffffff' });
+        const imgData = canvas.toDataURL('image/jpeg', 1.0);
+        
+        if (i > 0) pdf.addPage();
+        pdf.addImage(imgData, 'JPEG', 0, 0, paper.w, paper.h);
+
+        element.className = originalClass;
+        element.style.zoom = ''; 
+        if (i !== currentPage - 1) element.style.display = '';
+      }
+
+      pdf.save(`Template_Promo_${paperType}.pdf`);
+      showToast("✅ PDF berhasil didownload!");
+      
+    } catch (error) {
+      console.error("Gagal membuat PDF: ", error);
+      showToast("❌ Gagal membuat PDF!", true);
+    }
+  }
+
+  window.onload = () => {
+    products = [...defaultProducts];
+    renderTable();
+    updatePreview();
+  };
 </script>
+
 </body>
 </html>
