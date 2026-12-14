@@ -1,3 +1,4 @@
+<!DOCTYPE html>
 <html lang="id">
 <head>
 <meta charset="UTF-8">
@@ -5,6 +6,9 @@
 <title>Pembuat Template Promo PDF</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<!-- LIBRARY UNTUK BACA FILE EXCEL -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+
 <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Anton&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@700&display=swap" rel="stylesheet">
@@ -109,18 +113,18 @@
   <div class="control-panel">
     <h2>🛠️ Pengaturan</h2>
     
-    <!-- FITUR BARU: TEMPLATE EXCEL -->
+    <!-- FITUR: TEMPLATE EXCEL (.XLSX) -->
     <div style="background: #f0fdf4; padding: 15px; border-radius: 8px; border: 1px solid #bbf7d0; margin-bottom: 20px;">
       <h3 style="margin: 0 0 10px 0; font-size: 14px; color: #166534;">📊 Import Data via Excel</h3>
       <p style="font-size: 12px; color: #14532d; margin-bottom: 10px; line-height: 1.4;">
-        Cara paling cepat! Download template di bawah, isi datanya di Excel/Spreadsheet, lalu upload kembali ke sini.
+        Download template asli Excel (.xlsx), isi datanya, lalu upload kembali.
       </p>
-      <button onclick="downloadExcelTemplate()" class="btn-excel-download">⬇️ Download Template Excel (.csv)</button>
+      <button onclick="downloadExcelTemplate()" class="btn-excel-download">⬇️ Download Template Excel (.xlsx)</button>
       
       <label for="fileExcel" class="btn-excel-upload" style="display: block; text-align: center; padding: 12px; border-radius: 8px; cursor: pointer; font-weight: bold; font-size: 14px; color: white; margin-top: 10px;">
         📤 Upload / Import File Excel
       </label>
-      <input type="file" id="fileExcel" accept=".csv" style="display: none;" onchange="importExcelFile(event)">
+      <input type="file" id="fileExcel" accept=".xlsx, .xls" style="display: none;" onchange="importExcelFile(event)">
     </div>
 
     <div class="control-group row">
@@ -276,78 +280,105 @@
     setTimeout(() => { toast.className = 'toast'; }, 3000);
   }
 
-  // --- FUNGSI DOWNLOAD TEMPLATE EXCEL (.CSV) ---
+  // --- FUNGSI DOWNLOAD TEMPLATE EXCEL (.XLSX) ---
   function downloadExcelTemplate() {
-    // Buat teks CSV dengan header dan contoh baris
-    const csvContent = 
-      "Nama Produk,Varian,Harga Normal,Harga Promo,Satuan\n" +
-      "MILKOW,Actigrow 1+ 900g,75500,62900,/Pcs\n" +
-      "FRISIAN FLAG,Skm Cokelat 535g,19500,14500,/Pcs";
+    try {
+      // Buat struktur data array (baris judul dan contoh)
+      const data = [
+        ["Nama Produk", "Varian", "Harga Normal", "Harga Promo", "Satuan"],
+        ["MILKOW", "Actigrow 1+ 900g", 75500, 62900, "/Pcs"],
+        ["FRISIAN FLAG", "Skm Cokelat 535g", 19500, 14500, "/Pcs"]
+      ];
+
+      // Buat worksheet dan workbook menggunakan library XLSX
+      const ws = XLSX.utils.aoa_to_sheet(data);
       
-    // Tambahkan BOM agar Excel bisa membaca karakter dengan benar
-    const blob = new Blob(["\uFEFF" + csvContent], { type: 'text/csv;charset=utf-8;' });
-    const url = URL.createObjectURL(blob);
-    
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = "Template_Produk_Promo.csv";
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    URL.revokeObjectURL(url);
-    
-    showToast("✅ Template Excel berhasil didownload!");
+      // Atur lebar kolom agar rapi saat dibuka di Excel
+      ws['!cols'] = [
+        { wch: 20 }, // Nama Produk
+        { wch: 30 }, // Varian
+        { wch: 15 }, // H Normal
+        { wch: 15 }, // H Promo
+        { wch: 10 }  // Satuan
+      ];
+
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, "Data Produk");
+
+      // Simpan/Download sebagai file .xlsx
+      XLSX.writeFile(wb, "Template_Produk_Promo.xlsx");
+      
+      showToast("✅ Template Excel (.xlsx) berhasil didownload!");
+    } catch (error) {
+      console.error(error);
+      showToast("❌ Gagal mendownload template.", true);
+    }
   }
 
-  // --- FUNGSI IMPORT FILE EXCEL (.CSV) ---
+  // --- FUNGSI IMPORT FILE EXCEL (.XLSX / .XLS) ---
   function importExcelFile(event) {
     const file = event.target.files[0];
     if (!file) return;
 
     const reader = new FileReader();
+    
     reader.onload = function(e) {
       try {
-        const text = e.target.result;
-        // Pisahkan berdasarkan baris baru
-        const lines = text.split(/\r?\n/).filter(line => line.trim() !== '');
+        const data = new Uint8Array(e.target.result);
+        // Baca file Excel menggunakan library
+        const workbook = XLSX.read(data, { type: 'array' });
+        
+        // Ambil sheet pertama
+        const firstSheetName = workbook.SheetNames[0];
+        const worksheet = workbook.Sheets[firstSheetName];
+        
+        // Ubah ke format JSON (array of arrays)
+        const jsonData = XLSX.utils.sheet_to_json(worksheet, { header: 1 });
         
         let addedCount = 0;
         let newProducts = [];
 
-        // Mulai dari index 1 untuk melewati baris judul (Header)
-        for (let i = 1; i < lines.length; i++) {
-          const line = lines[i];
-          // Pisahkan berdasarkan koma (karena ini CSV)
-          const parts = line.split(',').map(s => s.trim().replace(/^"|"$/g, '')); // Hapus tanda kutip jika ada
-          
-          if (parts.length >= 4) {
+        // Looping mulai dari index 1 (index 0 adalah judul kolom)
+        for (let i = 1; i < jsonData.length; i++) {
+          const row = jsonData[i];
+          // Pastikan baris tidak kosong dan punya setidaknya 4 kolom
+          if (row.length >= 4 && row[0]) { 
+            
+            // Fungsi pembersih format angka
+            const cleanNumber = (val) => {
+              if (!val) return "";
+              return String(val).replace(/[^0-9]/g, '');
+            };
+
             newProducts.push({
-              nama: parts[0] || "",
-              varian: parts[1] || "",
-              hNormal: parts[2].replace(/[^0-9]/g, ''), // Hanya ambil angka
-              hPromo: parts[3].replace(/[^0-9]/g, ''),
-              satuan: parts[4] || ""
+              nama: String(row[0] || ""),
+              varian: String(row[1] || ""),
+              hNormal: cleanNumber(row[2]),
+              hPromo: cleanNumber(row[3]),
+              // Kolom ke-5 (index 4) adalah Satuan
+              satuan: row[4] ? (String(row[4]).startsWith('/') ? String(row[4]) : '/' + String(row[4])) : ""
             });
             addedCount++;
           }
         }
 
         if (addedCount > 0) {
-          products = newProducts; // Timpa tabel lama dengan data baru
+          products = newProducts; // Ganti data lama
           renderTable();
           resetPageAndUpdate();
-          showToast(`✅ Berhasil mengimport ${addedCount} produk dari Excel!`);
+          showToast(`✅ Berhasil mengimport ${addedCount} produk!`);
         } else {
-          showToast("❌ File kosong atau format tidak sesuai.", true);
+          showToast("❌ File Excel kosong atau format tidak sesuai.", true);
         }
 
       } catch (err) {
         console.error(err);
-        showToast("❌ Gagal membaca file. Pastikan formatnya .csv", true);
+        showToast("❌ Gagal membaca file. Pastikan formatnya .xlsx", true);
       }
     };
     
-    reader.readAsText(file);
+    // Baca sebagai array buffer agar bisa dibaca library XLSX
+    reader.readAsArrayBuffer(file);
     event.target.value = ''; // Reset agar bisa upload file yang sama
   }
 
@@ -621,4 +652,4 @@
 </script>
 
 </body>
-</html>
+  </html>
