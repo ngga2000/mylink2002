@@ -137,6 +137,7 @@
   .currency { margin-right: 1mm; font-weight: 900; }
   .price-promo { line-height: 0.8; font-weight: 900; }
   .price-normal-strike { text-decoration: line-through; text-decoration-thickness: 3px; color: #333; font-weight: 900; line-height: 1; display: block; margin-bottom: 1mm; }
+  .price-normal-text { font-weight: 900; line-height: 1; display: block; margin-bottom: 1mm; } /* teks biasa tanpa coret */
   .price-note { font-family: 'Montserrat', sans-serif; font-weight: 900; font-style: italic; margin-left: 1.5mm; display: inline-block; line-height: 1; position: relative; bottom: 2px; }
 
   .card-footer { width: 100%; font-weight: 700; margin-top: auto; font-family: 'Montserrat', sans-serif; }
@@ -607,7 +608,6 @@
       inputVarian.oninput = (e) => { products[index].varian = e.target.value; updatePreviewDebounced(); };
       tdVarian.appendChild(inputVarian); tr.appendChild(tdVarian);
 
-      // H. Normal → text (bisa angka atau teks)
       const tdHNormal = document.createElement('td');
       const inputHNormal = document.createElement('input');
       inputHNormal.type = 'text'; inputHNormal.value = p.hNormal;
@@ -615,7 +615,6 @@
       inputHNormal.oninput = (e) => { products[index].hNormal = e.target.value; updatePreviewDebounced(); };
       tdHNormal.appendChild(inputHNormal); tr.appendChild(tdHNormal);
 
-      // H. Promo → text (bisa angka atau teks)
       const tdHPromo = document.createElement('td');
       const inputHPromo = document.createElement('input');
       inputHPromo.type = 'text'; inputHPromo.value = p.hPromo;
@@ -662,14 +661,16 @@
     if (val == null) return "";
     const str = String(val).trim();
     if (str === "") return "";
-
-    // Kalau murni angka (hanya digit, boleh minus? tidak perlu) → format ribuan
     if (/^\d+$/.test(str)) {
       return new Intl.NumberFormat('id-ID').format(parseInt(str, 10));
     }
-
-    // Kalau sudah ada huruf/teks/titik → tampilkan apa adanya
     return str;
+  }
+
+  function isAngkaMurni(val) {
+    const str = String(val || "").trim();
+    if (str === "") return false;
+    return /^\d+$/.test(str) || /^\d{1,3}(\.\d{3})+$/.test(str) || /^Rp\s?[\d.]+$/i.test(str);
   }
 
   /* ===== UPDATE PREVIEW ===== */
@@ -727,13 +728,25 @@
         const prod = products[globalIndex];
         const prodData = prod || { nama: "", varian: "", hNormal: "", hPromo: "", satuan: "" };
 
+        // ===== HARGA NORMAL: coret kalau angka, biasa kalau teks =====
         let hargaCoretHTML = '';
-        if (prodData.hNormal && prodData.hNormal.trim() !== "") {
-          hargaCoretHTML = `
-            <div class="price-normal-strike" style="font-family: '${fontFamily}', sans-serif; font-size:${fontBase*2.2}pt">
-              ${formatHarga(prodData.hNormal)}
-            </div>
-          `;
+        const rawNormal = (prodData.hNormal || "").trim();
+
+        if (rawNormal !== "") {
+          if (isAngkaMurni(rawNormal)) {
+            hargaCoretHTML = `
+              <div class="price-normal-strike" style="font-family: '${fontFamily}', sans-serif; font-size:${fontBase*2.2}pt">
+                ${formatHarga(rawNormal)}
+              </div>
+            `;
+          } else {
+            // teks biasa, TIDAK dicoret
+            hargaCoretHTML = `
+              <div class="price-normal-text" style="font-family: '${fontFamily}', sans-serif; font-size:${fontBase*1.8}pt">
+                ${rawNormal}
+              </div>
+            `;
+          }
         }
 
         let satuanHTML = '';
@@ -741,18 +754,16 @@
           satuanHTML = `<span class="price-note" style="font-size:${fontBase*2.4}pt">${prodData.satuan}</span>`;
         }
 
-        // Harga promo: kalau isinya murni angka / angka+format → tampilkan Rp + nominal
-        // Kalau teks bebas (misal "GRATIS") → tidak paksa prefix Rp
+        // ===== HARGA PROMO =====
         let rawPromo = (prodData.hPromo || "").trim();
         let nominal = "";
         let currency = "";
 
         if (rawPromo !== "" && rawPromo !== "0") {
-          if (/^[0-9.]+$/.test(rawPromo) || /^\d+$/.test(rawPromo)) {
+          if (isAngkaMurni(rawPromo)) {
             nominal = formatHarga(rawPromo);
             currency = "Rp";
           } else {
-            // teks bebas → tampilkan apa adanya tanpa Rp otomatis
             nominal = rawPromo;
             currency = "";
           }
