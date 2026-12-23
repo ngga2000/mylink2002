@@ -864,7 +864,7 @@
     }
   }
 
-  /* ===== GENERATE PDF ===== */
+  /* ===== GENERATE PDF (SEMUA HALAMAN) ===== */
   async function generatePDF() {
     if (isGenerating) return;
 
@@ -884,38 +884,73 @@
       showToast("⏳ Sedang memproses PDF...");
 
       const pdf = new jsPDF('p', 'mm', [paper.w, paper.h]);
+      const allWraps = document.querySelectorAll('#pagesContainer .pdf-scale-wrap');
       const pageElements = document.querySelectorAll('#pagesContainer .pdf-page');
 
+      if (pageElements.length === 0) {
+        showToast("⚠️ Tidak ada halaman untuk di-download!", true);
+        return;
+      }
+
+      // 1. Simpan state asli
+      const originalStates = [];
+      allWraps.forEach((wrap, i) => {
+        const page = pageElements[i];
+        originalStates.push({
+          wrapClass: wrap.className,
+          pageClass: page.className,
+          pageTransform: page.style.transform,
+          wrapWidth: wrap.style.width,
+          wrapHeight: wrap.style.height,
+        });
+      });
+
+      // 2. Tampilkan SEMUA halaman sementara agar html2canvas bisa membacanya
+      allWraps.forEach(wrap => {
+        wrap.classList.add('active-wrap');
+        wrap.style.display = 'block';
+      });
+      pageElements.forEach(page => {
+        page.classList.add('active');
+        page.style.display = 'grid';
+        page.style.transform = 'none';
+        page.style.zoom = '1';
+      });
+
+      // 3. Tunggu browser selesai render
+      await new Promise(resolve => requestAnimationFrame(() => setTimeout(resolve, 150)));
+
+      // 4. Capture satu per satu
       for (let i = 0; i < pageElements.length; i++) {
         const element = pageElements[i];
-
-        const originalClass = element.className;
-        const originalInlineDisplay = element.style.display;
-        const originalInlineTransform = element.style.transform;
-        const originalZoom = element.style.zoom;
-
-        element.style.display = 'grid';
-        element.classList.add('active');
-        element.style.zoom = '1';
-        element.style.transform = 'none';
 
         const canvas = await html2canvas(element, {
           scale: 3,
           useCORS: true,
           logging: false,
-          backgroundColor: '#ffffff'
+          backgroundColor: '#ffffff',
+          windowWidth: element.scrollWidth,
+          windowHeight: element.scrollHeight,
         });
 
         const imgData = canvas.toDataURL('image/jpeg', 1.0);
 
         if (i > 0) pdf.addPage();
         pdf.addImage(imgData, 'JPEG', 0, 0, paper.w, paper.h);
-
-        element.className = originalClass;
-        element.style.display = originalInlineDisplay;
-        element.style.transform = originalInlineTransform;
-        element.style.zoom = originalZoom;
       }
+
+      // 5. Kembalikan state asli
+      allWraps.forEach((wrap, i) => {
+        wrap.className = originalStates[i].wrapClass;
+        wrap.style.display = '';
+        wrap.style.width = originalStates[i].wrapWidth;
+        wrap.style.height = originalStates[i].wrapHeight;
+
+        const page = pageElements[i];
+        page.className = originalStates[i].pageClass;
+        page.style.display = '';
+        page.style.transform = originalStates[i].pageTransform;
+      });
 
       applyPreviewScale();
 
