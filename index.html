@@ -86,7 +86,6 @@
 
   .preview-title { font-weight: 700; color: #666; margin-bottom: 10px; font-size: 14px; }
 
-  /* Wrapper: tidak bisa di-scroll manual, hanya 1 halaman tampil */
   .pdf-wrapper-mobile {
     width: 100%;
     display: flex;
@@ -96,7 +95,6 @@
     padding-bottom: 8px;
   }
 
-  /* Container: hanya 1 halaman aktif yang tampil, tidak berjajar */
   #pagesContainer {
     display: flex;
     flex-direction: row;
@@ -320,15 +318,17 @@
       <small style="color: #666; font-size: 11px;">Format: JPG/PNG/WEBP, maks 7MB</small>
     </div>
 
-    <!-- TOMBOL BACKUP & RESTORE -->
+    <!-- ===== BACKUP & RESTORE VIA FILE ===== -->
     <div style="margin-top: 20px; border-top: 2px dashed #ccc; padding-top: 15px;">
       <h3 style="margin: 0 0 10px 0; font-size: 14px; color: #1e3a5f;">Backup & Pulihkan Project</h3>
 
-      <button onclick="copyBackupCode()" class="btn-copy">📋 Backup Data (Copy Teks)</button>
+      <button onclick="downloadBackupFile()" class="btn-copy">💾 Download File Backup (.txt)</button>
 
-      <label for="pasteArea" style="margin-top: 15px;">Pulihkan Data (Paste di sini):</label>
-      <textarea id="pasteArea" rows="3" placeholder="Tempel kode backup di sini..."></textarea>
-      <button onclick="restoreFromPaste()" class="btn-paste">🔄 Pulihkan Data (Paste)</button>
+      <label for="backupFileInput" style="margin-top: 15px;">Pulihkan dari File Backup:</label>
+      <input type="file" id="backupFileInput" accept=".txt,text/plain"
+             onchange="restoreFromFile(this.files[0], this)"
+             style="padding: 8px; border: 1px solid #cfd8e3; border-radius: 6px; width: 100%;">
+      <small style="color: #666; font-size: 11px;">Pilih file backup (.txt) untuk memulihkan data</small>
     </div>
 
     <button onclick="generatePDF()" id="btnDownload" style="margin-top: 20px; padding: 14px; font-size: 16px;">🖨️ Download PDF</button>
@@ -458,81 +458,115 @@
     updatePreview();
   }
 
-  /* ===== BASE64 ===== */
-  function encodeBase64(str) {
-    const bytes = new TextEncoder().encode(str);
-    let binary = '';
-    for (let i = 0; i < bytes.length; i++) binary += String.fromCharCode(bytes[i]);
-    return btoa(binary);
+  /* ===== BACKUP FILE (.txt) ===== */
+  function downloadBackupFile() {
+    const get = id => document.getElementById(id).value;
+    const lines = [
+      `KERTAS=${get('ukuranKertas')}`,
+      `KOLOM=${get('gridKolom')}`,
+      `BARIS=${get('gridBaris')}`,
+      `FONT=${get('fontFamily')}`,
+      `SKALA=${get('skalaTeks')}`,
+      `JARAK=${get('jarakKotak')}`,
+      `PROMO=${get('namaPromo')}`,
+      `SUB=${get('subPromo')}`,
+      `SYARAT=${get('syarat')}`,
+      `PERIODE=${get('periode')}`,
+    ];
+
+    products.forEach(p => {
+      lines.push(`PRODUK=${p.nama || ''}|${p.varian || ''}|${p.hNormal || ''}|${p.hPromo || ''}|${p.satuan || ''}`);
+    });
+
+    const text = lines.join('\n');
+    const blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    const now = new Date();
+    const stamp = `${now.getFullYear()}${String(now.getMonth()+1).padStart(2,'0')}${String(now.getDate()).padStart(2,'0')}_${String(now.getHours()).padStart(2,'0')}${String(now.getMinutes()).padStart(2,'0')}`;
+
+    a.href = url;
+    a.download = `backup_promo_${stamp}.txt`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+
+    showToast("✅ File backup berhasil didownload!");
   }
 
-  function decodeBase64(b64) {
-    const binary = atob(b64);
-    const bytes = new Uint8Array(binary.length);
-    for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
-    return new TextDecoder().decode(bytes);
-  }
+  function restoreFromFile(file, inputEl) {
+    if (!file) return;
 
-  function copyBackupCode() {
-    const data = {
-      ukuranKertas: document.getElementById('ukuranKertas').value,
-      gridKolom: document.getElementById('gridKolom').value,
-      gridBaris: document.getElementById('gridBaris').value,
-      fontFamily: document.getElementById('fontFamily').value,
-      skalaTeks: document.getElementById('skalaTeks').value,
-      jarakKotak: document.getElementById('jarakKotak').value,
-      namaPromo: document.getElementById('namaPromo').value,
-      subPromo: document.getElementById('subPromo').value,
-      syarat: document.getElementById('syarat').value,
-      periode: document.getElementById('periode').value,
-      products: products
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      const code = String(e.target.result || '').trim();
+      if (!code) {
+        showToast("❌ File backup kosong!", true);
+        if (inputEl) inputEl.value = '';
+        return;
+      }
+
+      try {
+        const lines = code.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+        if (!lines.some(l => l.startsWith('PRODUK='))) {
+          throw new Error("Format backup tidak dikenali");
+        }
+
+        const newProducts = [];
+        lines.forEach(line => {
+          const eqIdx = line.indexOf('=');
+          if (eqIdx === -1) return;
+          const key = line.slice(0, eqIdx).trim();
+          const val = line.slice(eqIdx + 1);
+
+          switch (key) {
+            case 'KERTAS': document.getElementById('ukuranKertas').value = val || 'A4'; break;
+            case 'KOLOM': document.getElementById('gridKolom').value = val || '2'; break;
+            case 'BARIS': document.getElementById('gridBaris').value = val || '3'; break;
+            case 'FONT': document.getElementById('fontFamily').value = val || 'Bebas Neue'; break;
+            case 'SKALA': document.getElementById('skalaTeks').value = val || '1.25'; break;
+            case 'JARAK': document.getElementById('jarakKotak').value = val || '4'; break;
+            case 'PROMO': document.getElementById('namaPromo').value = val; break;
+            case 'SUB': document.getElementById('subPromo').value = val; break;
+            case 'SYARAT': document.getElementById('syarat').value = val; break;
+            case 'PERIODE': document.getElementById('periode').value = val; break;
+            case 'PRODUK': {
+              const parts = val.split('|');
+              newProducts.push({
+                nama: parts[0] || "",
+                varian: parts[1] || "",
+                hNormal: parts[2] || "",
+                hPromo: parts[3] || "",
+                satuan: parts[4] || ""
+              });
+              break;
+            }
+          }
+        });
+
+        if (newProducts.length === 0) {
+          throw new Error("Tidak ada data produk");
+        }
+
+        products = newProducts;
+        renderTable();
+        resetPageAndUpdate();
+        showToast("✅ Data berhasil dipulihkan dari file!");
+      } catch (err) {
+        showToast("❌ File backup tidak valid!", true);
+        console.error(err);
+      } finally {
+        if (inputEl) inputEl.value = '';
+      }
     };
 
-    const textCode = encodeBase64(JSON.stringify(data));
-    document.getElementById('pasteArea').value = textCode;
+    reader.onerror = () => {
+      showToast("❌ Gagal membaca file!", true);
+      if (inputEl) inputEl.value = '';
+    };
 
-    navigator.clipboard.writeText(textCode).then(() => {
-      showToast("✅ Kode backup berhasil disalin!");
-    }).catch(() => {
-      showToast("⚠️ Silakan copy manual teks di kotak bawah.", true);
-    });
-  }
-
-  function restoreFromPaste() {
-    const code = document.getElementById('pasteArea').value.trim();
-    if (!code) {
-      showToast("⚠️ Kotak paste masih kosong!", true);
-      return;
-    }
-
-    try {
-      const decoded = decodeBase64(code);
-      const data = JSON.parse(decoded);
-
-      if (!data.products) throw new Error("Format data tidak valid");
-
-      document.getElementById('ukuranKertas').value = data.ukuranKertas || 'A4';
-      document.getElementById('gridKolom').value = data.gridKolom || '2';
-      document.getElementById('gridBaris').value = data.gridBaris || '3';
-      document.getElementById('fontFamily').value = data.fontFamily || 'Bebas Neue';
-      document.getElementById('skalaTeks').value = data.skalaTeks || '1.25';
-      document.getElementById('jarakKotak').value = data.jarakKotak || '4';
-      document.getElementById('namaPromo').value = data.namaPromo || '';
-      document.getElementById('subPromo').value = data.subPromo || '';
-      document.getElementById('syarat').value = data.syarat || '';
-      document.getElementById('periode').value = data.periode || '';
-
-      products = data.products;
-
-      renderTable();
-      resetPageAndUpdate();
-      showToast("✅ Data berhasil dipulihkan!");
-      document.getElementById('pasteArea').value = "";
-
-    } catch (err) {
-      showToast("❌ Kode tidak valid atau rusak!", true);
-      console.error(err);
-    }
+    reader.readAsText(file);
   }
 
   function resetData() {
@@ -735,7 +769,6 @@
       resizeObserver.observe(wrap);
     }
 
-    // Terapkan skala ke halaman aktif setelah render
     requestAnimationFrame(() => {
       applyPreviewScale();
       setTimeout(applyPreviewScale, 120);
