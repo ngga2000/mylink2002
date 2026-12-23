@@ -80,34 +80,31 @@
     .preview-area { flex: 2; min-width: 400px; max-height: 95vh; overflow: auto; padding: 20px; }
   }
 
-  .page-nav { display: flex; justify-content: center; align-items: center; gap: 15px; margin-bottom: 15px; width: 100%; }
+  .page-nav { display: flex; justify-content: center; align-items: center; gap: 12px; margin-bottom: 15px; width: 100%; flex-wrap: wrap; }
   .page-nav button { width: auto; margin: 0; padding: 8px 15px; font-size: 13px; }
-  .page-info { font-weight: bold; font-size: 14px; color: #1e3a5f; }
+  .page-info { font-weight: bold; font-size: 14px; color: #1e3a5f; white-space: nowrap; }
 
   .preview-title { font-weight: 700; color: #666; margin-bottom: 10px; font-size: 14px; }
 
-  /* Wrapper halaman: susun ke samping (horizontal) */
+  /* Wrapper: tidak bisa di-scroll manual, hanya 1 halaman tampil */
   .pdf-wrapper-mobile {
     width: 100%;
     display: flex;
-    justify-content: flex-start;
+    justify-content: center;
     align-items: flex-start;
-    overflow-x: auto;
-    overflow-y: hidden;
-    -webkit-overflow-scrolling: touch;
-    padding-bottom: 12px;
+    overflow: hidden;
+    padding-bottom: 8px;
   }
 
-  /* Container halaman: flex row agar halaman berjajar ke kanan */
+  /* Container: hanya 1 halaman aktif yang tampil, tidak berjajar */
   #pagesContainer {
     display: flex;
     flex-direction: row;
-    gap: 16px;
+    justify-content: center;
     align-items: flex-start;
-    margin: 0 auto;
+    gap: 0;
   }
 
-  /* Halaman PDF asli (ukuran mm) */
   .pdf-page {
     background: white;
     padding: 0;
@@ -127,8 +124,9 @@
     border-radius: 8px;
     box-shadow: 0 8px 28px rgba(0,0,0,.18);
     transition: width .2s ease, height .2s ease;
-    margin-bottom: 4px;
+    display: none;
   }
+  .pdf-scale-wrap.active-wrap { display: block; }
 
   .promo-card { border: 2px solid #000; display: flex; flex-direction: column; align-items: center; justify-content: space-between; padding: 2mm; text-align: center; box-sizing: border-box; overflow: hidden; border-radius: 4mm; }
   .card-header { width: 100%; border-bottom: 2px solid #000; padding-bottom: 1mm; margin-bottom: 1mm; }
@@ -388,7 +386,7 @@
     debounceTimer = setTimeout(updatePreview, 150);
   }
 
-  /* ===== SKALA PREVIEW AUTO-FIT HORIZONTAL ===== */
+  /* ===== SKALA PREVIEW AUTO-FIT (hanya halaman aktif) ===== */
   function getAvailablePreviewWidth() {
     const wrapper = document.querySelector('.pdf-wrapper-mobile');
     if (!wrapper) return 800;
@@ -399,48 +397,28 @@
     const container = document.getElementById('pagesContainer');
     if (!container) return;
 
-    const allWraps = container.querySelectorAll('.pdf-scale-wrap');
-    if (allWraps.length === 0) return;
+    const activeWrap = container.querySelector('.pdf-scale-wrap.active-wrap');
+    if (!activeWrap) return;
 
-    const firstPage = allWraps[0].querySelector('.pdf-page');
-    if (!firstPage) return;
+    const page = activeWrap.querySelector('.pdf-page');
+    if (!page) return;
 
-    const wMm = parseFloat(firstPage.style.width);
-    const hMm = parseFloat(firstPage.style.height);
+    const wMm = parseFloat(page.style.width);
+    const hMm = parseFloat(page.style.height);
     if (!wMm || !hMm) return;
 
     const wPx = wMm * 3.7795275591;
     const availW = getAvailablePreviewWidth();
     const scale = Math.min(availW / wPx, 1);
 
-    // Semua halaman pakai skala yang sama
-    allWraps.forEach(wrap => {
-      const pg = wrap.querySelector('.pdf-page');
-      if (!pg) return;
-      const w = parseFloat(pg.style.width) * 3.7795275591;
-      const h = parseFloat(pg.style.height) * 3.7795275591;
-
-      pg.style.transform = `scale(${scale})`;
-      wrap.style.width = (w * scale) + 'px';
-      wrap.style.height = (h * scale) + 'px';
-    });
+    page.style.transform = `scale(${scale})`;
+    activeWrap.style.width = (wPx * scale) + 'px';
+    activeWrap.style.height = (hMm * 3.7795275591 * scale) + 'px';
   }
 
   const resizeObserver = new ResizeObserver(() => applyPreviewScale());
 
-  /* ===== NAVIGASI HORIZONTAL ===== */
-  function scrollToCurrentPage() {
-    const container = document.getElementById('pagesContainer');
-    const wrapper = document.getElementById('pdfWrapper');
-    if (!container || !wrapper) return;
-
-    const activeWrap = container.querySelector('.pdf-scale-wrap:has(.pdf-page.active)');
-    if (!activeWrap) return;
-
-    const targetLeft = activeWrap.offsetLeft - (wrapper.clientWidth - activeWrap.offsetWidth) / 2;
-    wrapper.scrollTo({ left: Math.max(0, targetLeft), behavior: 'smooth' });
-  }
-
+  /* ===== NAVIGASI ===== */
   function nextPage() {
     if (currentPage < totalPages) {
       currentPage++;
@@ -461,12 +439,18 @@
     document.querySelectorAll('#pagesContainer .pdf-scale-wrap').forEach((wrap, index) => {
       const page = wrap.querySelector('.pdf-page');
       if (!page) return;
-      if (index + 1 === currentPage) page.classList.add('active');
-      else page.classList.remove('active');
+
+      const isActive = (index + 1 === currentPage);
+      if (isActive) {
+        wrap.classList.add('active-wrap');
+        page.classList.add('active');
+      } else {
+        wrap.classList.remove('active-wrap');
+        page.classList.remove('active');
+      }
     });
 
     applyPreviewScale();
-    requestAnimationFrame(scrollToCurrentPage);
   }
 
   function resetPageAndUpdate() {
@@ -744,20 +728,17 @@
       pageDiv.innerHTML = pageContent;
 
       const wrap = document.createElement('div');
-      wrap.className = 'pdf-scale-wrap';
+      wrap.className = 'pdf-scale-wrap' + (p === currentPage ? ' active-wrap' : '');
       wrap.appendChild(pageDiv);
       pagesContainer.appendChild(wrap);
 
       resizeObserver.observe(wrap);
     }
 
-    // Terapkan skala & scroll ke halaman aktif
+    // Terapkan skala ke halaman aktif setelah render
     requestAnimationFrame(() => {
       applyPreviewScale();
-      setTimeout(() => {
-        applyPreviewScale();
-        scrollToCurrentPage();
-      }, 120);
+      setTimeout(applyPreviewScale, 120);
     });
   }
 
@@ -932,10 +913,7 @@
 
     window.addEventListener('resize', () => {
       clearTimeout(debounceTimer);
-      debounceTimer = setTimeout(() => {
-        applyPreviewScale();
-        scrollToCurrentPage();
-      }, 100);
+      debounceTimer = setTimeout(applyPreviewScale, 100);
     });
   }
 
