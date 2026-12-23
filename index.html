@@ -3,12 +3,9 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Pembuat Template Promo PDF</title>
+<title>Pembuat Template Promo PDF + AI</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
-<!-- LIBRARY UNTUK BACA FILE EXCEL -->
-<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
-
 <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Anton&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@700&display=swap" rel="stylesheet">
@@ -26,26 +23,31 @@
   :root { --primary: #2563eb; --primary-hover: #1d4ed8; --border: #cfd8e3; --bg: #eef2f7; }
   * { box-sizing: border-box; }
   body { font-family: 'Montserrat', sans-serif; background: var(--bg); margin: 0; padding: 15px; display: flex; justify-content: center; }
-  
+
   .app-container { display: flex; gap: 20px; max-width: 1400px; width: 100%; flex-direction: column; }
-  @media (min-width: 1024px) { .app-container { flex-direction: row; align-items: flex-start; } }
-  
+  @media (min-width: 1024px) {
+    .app-container { flex-direction: row; align-items: flex-start; }
+  }
+
   .control-panel { background: #fff; padding: 20px; border-radius: 14px; box-shadow: 0 8px 30px rgba(0,0,0,.1); width: 100%; }
-  @media (min-width: 1024px) { .control-panel { flex: 1; min-width: 400px; max-width: 550px; max-height: 95vh; overflow-y: auto; padding: 25px; } }
-  
+  @media (min-width: 1024px) {
+    .control-panel { flex: 1; min-width: 400px; max-width: 550px; max-height: 95vh; overflow-y: auto; padding: 25px; }
+  }
+
   .control-panel h2 { margin-top: 0; color: #1e3a5f; font-size: 20px; border-bottom: 2px solid #eee; padding-bottom: 10px; }
   .control-group { margin-bottom: 12px; }
   label { display: block; font-size: 13px; font-weight: 700; color: #444; margin: 6px 0 4px; }
   input[type="text"], input[type="number"], select, textarea { width: 100%; padding: 10px; border: 1px solid var(--border); border-radius: 6px; font-size: 14px; font-family: inherit; }
   .row { display: flex; gap: 10px; flex-wrap: wrap; }
   .row > div { flex: 1; min-width: 100px; }
-  
-  button { margin-top: 10px; background: var(--primary); color: #fff; border: none; padding: 12px 18px; border-radius: 8px; font-size: 14px; font-weight: 700; cursor: pointer; width: 100%; transition: background .2s; }
+
+  button { margin-top: 10px; background: var(--primary); color: #fff; border: none; padding: 12px 18px; border-radius: 8px; font-size: 14px; font-weight: 700; cursor: pointer; width: 100%; transition: background .2s, opacity .2s; }
   button:hover { background: var(--primary-hover); }
-  
+  button:disabled { opacity: .5; cursor: not-allowed; }
+
   .btn-hapus { background: #ef4444; padding: 6px 10px; font-size: 12px; width: auto; margin: 0; }
   .btn-hapus:hover { background: #dc2626; }
-  
+
   .btn-copy { background: #8b5cf6; margin-top: 15px; }
   .btn-copy:hover { background: #7c3aed; }
   .btn-paste { background: #10b981; }
@@ -53,13 +55,7 @@
   .btn-reset { background: #f97316; margin-top: 5px; font-size: 12px; padding: 8px; }
   .btn-reset:hover { background: #ea580c; }
 
-  /* Tombol Excel */
-  .btn-excel-download { background: #10b981; margin-bottom: 5px; }
-  .btn-excel-download:hover { background: #059669; }
-  .btn-excel-upload { background: #0ea5e9; }
-  .btn-excel-upload:hover { background: #0284c7; }
-
-  .toast { position: fixed; top: 20px; right: 20px; background: #10b981; color: white; padding: 15px 20px; border-radius: 8px; font-weight: bold; box-shadow: 0 4px 12px rgba(0,0,0,0.15); z-index: 9999; opacity: 0; transform: translateY(-20px); transition: all 0.3s ease; max-width: 90%; font-size: 14px; }
+  .toast { position: fixed; top: 20px; right: 20px; background: #10b981; color: white; padding: 15px 20px; border-radius: 8px; font-weight: bold; box-shadow: 0 4px 12px rgba(0,0,0,0.15); z-index: 9999; opacity: 0; transform: translateY(-20px); transition: all 0.3s ease; max-width: 90%; font-size: 14px; pointer-events: none; }
   .toast.show { opacity: 1; transform: translateY(0); }
   .toast.error { background: #ef4444; }
 
@@ -68,31 +64,65 @@
   .produk-table th { background: #f3f4f6; padding: 8px 6px; text-align: left; font-weight: 700; color: #374151; border-bottom: 2px solid #e5e7eb; white-space: nowrap; }
   .produk-table td { padding: 6px; border-bottom: 1px solid #e5e7eb; vertical-align: top; }
   .produk-table input { padding: 8px; font-size: 12px; margin-bottom: 0; }
-  
+
   .preview-area { background: #fff; padding: 15px; border-radius: 14px; box-shadow: 0 8px 30px rgba(0,0,0,.1); width: 100%; display: flex; flex-direction: column; align-items: center; }
-  @media (min-width: 1024px) { .preview-area { flex: 2; min-width: 400px; max-height: 95vh; overflow: auto; padding: 20px; } }
-  
+  @media (min-width: 1024px) {
+    .preview-area { flex: 2; min-width: 400px; max-height: 95vh; overflow: auto; padding: 20px; }
+  }
+
   .page-nav { display: flex; justify-content: center; align-items: center; gap: 15px; margin-bottom: 15px; width: 100%; }
   .page-nav button { width: auto; margin: 0; padding: 8px 15px; font-size: 13px; }
   .page-info { font-weight: bold; font-size: 14px; color: #1e3a5f; }
 
   .preview-title { font-weight: 700; color: #666; margin-bottom: 10px; font-size: 14px; }
-  .pdf-wrapper-mobile { width: 100%; display: flex; justify-content: flex-start; overflow-x: auto; -webkit-overflow-scrolling: touch; padding-bottom: 20px; }
-  @media (min-width: 1024px) { .pdf-wrapper-mobile { justify-content: center; } }
 
-  .pdf-page { background: white; display: grid; padding: 0; box-sizing: border-box; border: 1px solid #ccc; transform-origin: top left; flex-shrink: 0; display: none; }
+  .pdf-wrapper-mobile {
+    width: 100%;
+    display: flex;
+    justify-content: flex-start;
+    align-items: flex-start;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    padding-bottom: 20px;
+  }
+  @media (min-width: 1024px) {
+    .pdf-wrapper-mobile { justify-content: center; }
+  }
+
+  .pdf-page {
+    background: white;
+    padding: 0;
+    box-sizing: border-box;
+    border: 1px solid #ccc;
+    transform-origin: top left;
+    flex-shrink: 0;
+    display: none;
+  }
   .pdf-page.active { display: grid; }
 
-  @media (max-width: 1023px) { .pdf-page { zoom: 0.45; } }
-  @media (min-width: 1024px) { .pdf-page { zoom: 0.85; } }
-  
+  .pdf-scale-wrap {
+    position: relative;
+    overflow: hidden;
+    flex-shrink: 0;
+  }
+
+  .pdf-page-scale {
+    transform-origin: top left;
+  }
+  @media (max-width: 1023px) {
+    .pdf-page-scale { transform: scale(0.45); }
+  }
+  @media (min-width: 1024px) {
+    .pdf-page-scale { transform: scale(0.85); }
+  }
+
   .promo-card { border: 2px solid #000; display: flex; flex-direction: column; align-items: center; justify-content: space-between; padding: 2mm; text-align: center; box-sizing: border-box; overflow: hidden; border-radius: 4mm; }
   .card-header { width: 100%; border-bottom: 2px solid #000; padding-bottom: 1mm; margin-bottom: 1mm; }
   .promo-title { font-style: italic; line-height: 1; letter-spacing: 1px; font-weight: 900; }
   .promo-subtitle { font-style: italic; font-weight: 700; font-family: 'Montserrat', sans-serif; }
   .product-name { line-height: 1; margin-top: 1mm; font-weight: 900; }
   .product-variant { font-weight: 600; text-transform: uppercase; line-height: 1.1; margin: 1mm 0; font-family: 'Montserrat', sans-serif; }
-  
+
   .price-container { display: flex; align-items: baseline; justify-content: center; width: 100%; margin: 0; position: relative; flex-wrap: wrap; }
   .currency { margin-right: 1mm; font-weight: 900; }
   .price-promo { line-height: 0.8; font-weight: 900; }
@@ -109,23 +139,9 @@
 <div id="toast" class="toast"></div>
 
 <div class="app-container">
-  
+
   <div class="control-panel">
     <h2>🛠️ Pengaturan</h2>
-    
-    <!-- FITUR: TEMPLATE EXCEL (.XLSX) -->
-    <div style="background: #f0fdf4; padding: 15px; border-radius: 8px; border: 1px solid #bbf7d0; margin-bottom: 20px;">
-      <h3 style="margin: 0 0 10px 0; font-size: 14px; color: #166534;">📊 Import Data via Excel</h3>
-      <p style="font-size: 12px; color: #14532d; margin-bottom: 10px; line-height: 1.4;">
-        Download template asli Excel (.xlsx), isi datanya, lalu upload kembali.
-      </p>
-      <button onclick="downloadExcelTemplate()" class="btn-excel-download">⬇️ Download Template Excel (.xlsx)</button>
-      
-      <label for="fileExcel" class="btn-excel-upload" style="display: block; text-align: center; padding: 12px; border-radius: 8px; cursor: pointer; font-weight: bold; font-size: 14px; color: white; margin-top: 10px;">
-        📤 Upload / Import File Excel
-      </label>
-      <input type="file" id="fileExcel" accept=".xlsx, .xls" style="display: none;" onchange="importExcelFile(event)">
-    </div>
 
     <div class="control-group row">
       <div>
@@ -159,7 +175,7 @@
     <div class="control-group row">
       <div>
         <label for="fontFamily">Jenis Font</label>
-        <select id="fontFamily" onchange="updatePreview()">
+        <select id="fontFamily" onchange="updatePreviewDebounced()">
           <option value="Bebas Neue" selected>Bebas Neue</option>
           <option value="Impact">Impact (Original)</option>
           <option value="Oswald">Oswald (Original)</option>
@@ -177,7 +193,7 @@
       </div>
       <div>
         <label for="skalaTeks">Skala Teks</label>
-        <select id="skalaTeks" onchange="updatePreview()">
+        <select id="skalaTeks" onchange="updatePreviewDebounced()">
           <option value="1">Normal</option>
           <option value="1.25" selected>Besar</option>
           <option value="1.5">Sangat Besar</option>
@@ -188,7 +204,7 @@
 
     <div class="control-group">
       <label for="jarakKotak">Jarak Antar Kotak (Spasi)</label>
-      <select id="jarakKotak" onchange="updatePreview()">
+      <select id="jarakKotak" onchange="updatePreviewDebounced()">
         <option value="0">Rapat (0 mm)</option>
         <option value="2">Sedang (2 mm)</option>
         <option value="4" selected>Longgar (4 mm)</option>
@@ -202,24 +218,24 @@
 
     <div class="control-group">
       <label for="namaPromo">Nama Promo</label>
-      <input type="text" id="namaPromo" value="" placeholder="Contoh: PROMO SUUEGEER!" oninput="updatePreview()">
+      <input type="text" id="namaPromo" value="" placeholder="Contoh: PROMO SUUEGEER!" oninput="updatePreviewDebounced()">
     </div>
     <div class="control-group">
       <label for="subPromo">Sub Promo</label>
-      <input type="text" id="subPromo" value="" placeholder="Contoh: Hemat Bangeett...! Guuy's" oninput="updatePreview()">
+      <input type="text" id="subPromo" value="" placeholder="Contoh: Hemat Bangeett...! Guuy's" oninput="updatePreviewDebounced()">
     </div>
     <div class="control-group">
       <label for="syarat">Syarat & Ketentuan</label>
-      <input type="text" id="syarat" value="" placeholder="Contoh: BELANJA MINIMAL SENILAI RP 20RIBU BISA TEBUS*" oninput="updatePreview()">
+      <input type="text" id="syarat" value="" placeholder="Contoh: BELANJA MINIMAL SENILAI RP 20RIBU BISA TEBUS*" oninput="updatePreviewDebounced()">
     </div>
     <div class="control-group">
       <label for="periode">Periode</label>
-      <input type="text" id="periode" value="" placeholder="Contoh: 01 - 15 Desember 2026" oninput="updatePreview()">
+      <input type="text" id="periode" value="" placeholder="Contoh: 01 - 15 Desember 2026" oninput="updatePreviewDebounced()">
     </div>
 
     <hr style="border: 1px solid #eee; margin: 15px 0;">
-    <h3 style="margin: 10px 0; font-size: 15px; color: #1e3a5f;">Daftar Produk</h3>
-    
+    <h3 style="margin: 10px 0; font-size: 15px; color: #1e3a5f;">Daftar Produk (Per Kotak)</h3>
+
     <div class="produk-table-wrapper">
       <table class="produk-table" id="tabelProduk">
         <thead>
@@ -232,193 +248,201 @@
             <th style="width: 8%;"></th>
           </tr>
         </thead>
-        <tbody id="tbodyProduk">
-        </tbody>
+        <tbody id="tbodyProduk"></tbody>
       </table>
     </div>
-    <button onclick="tambahProduk()" style="background: #10b981; margin-top: 10px;">+ Tambah Produk Manual</button>
+    <button onclick="tambahProduk()" style="background: #10b981; margin-top: 10px;">+ Tambah Produk</button>
 
+    <!-- ===== AI BANTU ISI FORM ===== -->
+    <div style="margin-top: 20px; border-top: 2px dashed #ccc; padding-top: 15px;">
+      <h3 style="margin: 0 0 10px 0; font-size: 15px; color: #1e3a5f;">🤖 AI Bantu Isi Form</h3>
+
+      <label for="aiChatInput">Ketik deskripsi promo:</label>
+      <input type="text" id="aiChatInput" placeholder="Contoh: promo snack diskon 30% akhir bulan">
+      <button onclick="chatWithAI()" style="background: #8b5cf6; margin-top: 5px;">
+        💬 Minta AI Isi Form
+      </button>
+
+      <label for="aiImageInput" style="margin-top: 15px;">Atau upload gambar brosur:</label>
+      <input type="file" id="aiImageInput" accept="image/jpeg,image/png,image/webp"
+             onchange="extractFromImage(this.files[0])"
+             style="padding: 8px; border: 1px solid #cfd8e3; border-radius: 6px; width: 100%;">
+      <small style="color: #666; font-size: 11px;">Format: JPG/PNG/WEBP, maks 7MB</small>
+    </div>
+
+    <!-- TOMBOL BACKUP & RESTORE -->
     <div style="margin-top: 20px; border-top: 2px dashed #ccc; padding-top: 15px;">
       <h3 style="margin: 0 0 10px 0; font-size: 14px; color: #1e3a5f;">Backup & Pulihkan Project</h3>
+
       <button onclick="copyBackupCode()" class="btn-copy">📋 Backup Data (Copy Teks)</button>
+
       <label for="pasteArea" style="margin-top: 15px;">Pulihkan Data (Paste di sini):</label>
       <textarea id="pasteArea" rows="3" placeholder="Tempel kode backup di sini..."></textarea>
       <button onclick="restoreFromPaste()" class="btn-paste">🔄 Pulihkan Data (Paste)</button>
     </div>
 
-    <button onclick="generatePDF()" style="margin-top: 20px; padding: 14px; font-size: 16px;">🖨️ Download PDF</button>
+    <button onclick="generatePDF()" id="btnDownload" style="margin-top: 20px; padding: 14px; font-size: 16px;">🖨️ Download PDF</button>
     <button onclick="resetData()" class="btn-reset">🗑️ Reset Semua Data (Mulai dari 0)</button>
   </div>
 
   <div class="preview-area">
     <div class="preview-title">Preview Template</div>
+
     <div class="page-nav" id="pageNav" style="display: none;">
-      <button onclick="prevPage()">⬅️ Sebelumnya</button>
+      <button onclick="prevPage()" id="btnPrev">⬅️ Sebelumnya</button>
       <span class="page-info" id="pageInfo">Halaman 1 dari 1</span>
-      <button onclick="nextPage()">Berikutnya ➡️</button>
+      <button onclick="nextPage()" id="btnNext">Berikutnya ➡️</button>
     </div>
+
     <div class="pdf-wrapper-mobile">
       <div id="pagesContainer"></div>
     </div>
   </div>
-  
+
 </div>
 
 <script>
   const { jsPDF } = window.jspdf;
-  const ukuranKertas = { 'A4': { w: 210, h: 297 }, 'F4': { w: 215, h: 330 }, 'A5': { w: 148, h: 210 } };
-  const defaultProducts = [{ nama: "", varian: "", hNormal: "", hPromo: "", satuan: "" }];
+  const ukuranKertas = {
+    'A4': { w: 210, h: 297 },
+    'F4': { w: 215, h: 330 },
+    'A5': { w: 148, h: 210 }
+  };
+
+  const defaultProducts = [
+    { nama: "", varian: "", hNormal: "", hPromo: "", satuan: "" }
+  ];
 
   let products = [];
   let currentPage = 1;
   let totalPages = 1;
+  let toastTimer = null;
+  let debounceTimer = null;
+  let isGenerating = false;
+  let previewScale = 1;
 
+  // ===== AI ENDPOINT =====
+  const AI_ENDPOINT = 'https://ylvdunjlekvrahkssnvj.supabase.co/functions/v1/ai-proxy';
+
+  // ===== TOAST =====
   function showToast(message, isError = false) {
     const toast = document.getElementById('toast');
     toast.textContent = message;
     toast.className = 'toast show' + (isError ? ' error' : '');
-    setTimeout(() => { toast.className = 'toast'; }, 3000);
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => { toast.className = 'toast'; }, 3000);
   }
 
-  // --- FUNGSI DOWNLOAD TEMPLATE EXCEL (.XLSX) ---
-  function downloadExcelTemplate() {
-    try {
-      // Buat struktur data array (baris judul dan contoh)
-      const data = [
-        ["Nama Produk", "Varian", "Harga Normal", "Harga Promo", "Satuan"],
-        ["MILKOW", "Actigrow 1+ 900g", 75500, 62900, "/Pcs"],
-        ["FRISIAN FLAG", "Skm Cokelat 535g", 19500, 14500, "/Pcs"]
-      ];
+  // ===== DEBOUNCE =====
+  function updatePreviewDebounced() {
+    clearTimeout(debounceTimer);
+    debounceTimer = setTimeout(updatePreview, 150);
+  }
 
-      // Buat worksheet dan workbook menggunakan library XLSX
-      const ws = XLSX.utils.aoa_to_sheet(data);
-      
-      // Atur lebar kolom agar rapi saat dibuka di Excel
-      ws['!cols'] = [
-        { wch: 20 }, // Nama Produk
-        { wch: 30 }, // Varian
-        { wch: 15 }, // H Normal
-        { wch: 15 }, // H Promo
-        { wch: 10 }  // Satuan
-      ];
+  // ===== SKALA PREVIEW =====
+  function getPreviewScale() {
+    return window.matchMedia('(max-width: 1023px)').matches ? 0.45 : 0.85;
+  }
 
-      const wb = XLSX.utils.book_new();
-      XLSX.utils.book_append_sheet(wb, ws, "Data Produk");
+  function applyPreviewScale() {
+    previewScale = getPreviewScale();
+    document.querySelectorAll('#pagesContainer .pdf-scale-wrap').forEach(wrap => {
+      const page = wrap.querySelector('.pdf-page');
+      if (!page) return;
+      const wMm = parseFloat(page.style.width);
+      const hMm = parseFloat(page.style.height);
+      const wPx = wMm * 3.7795275591;
+      const hPx = hMm * 3.7795275591;
+      wrap.style.width = (wPx * previewScale) + 'px';
+      wrap.style.height = (hPx * previewScale) + 'px';
+    });
+  }
 
-      // Simpan/Download sebagai file .xlsx
-      XLSX.writeFile(wb, "Template_Produk_Promo.xlsx");
-      
-      showToast("✅ Template Excel (.xlsx) berhasil didownload!");
-    } catch (error) {
-      console.error(error);
-      showToast("❌ Gagal mendownload template.", true);
+  const resizeObserver = new ResizeObserver(() => applyPreviewScale());
+
+  // ===== NAVIGASI =====
+  function nextPage() {
+    if (currentPage < totalPages) {
+      currentPage++;
+      updateNav();
     }
   }
 
-  // --- FUNGSI IMPORT FILE EXCEL (.XLSX / .XLS) ---
-  function importExcelFile(event) {
-    const file = event.target.files[0];
-    if (!file) return;
-
-    const reader = new FileReader();
-    
-    reader.onload = function(e) {
-      try {
-        const data = new Uint8Array(e.target.result);
-        // Baca file Excel menggunakan library
-        const workbook = XLSX.read(data, { type: 'array' });
-        
-        // Ambil sheet pertama
-        const firstSheetName = workbook.SheetNames[0];
-        const worksheet = workbook.Sheets[firstSheetName];
-        
-        // Ubah ke format JSON (array of arrays)
-        const jsonData = XLSX.utils.sheet_to_json(worksheet, { header: 1 });
-        
-        let addedCount = 0;
-        let newProducts = [];
-
-        // Looping mulai dari index 1 (index 0 adalah judul kolom)
-        for (let i = 1; i < jsonData.length; i++) {
-          const row = jsonData[i];
-          // Pastikan baris tidak kosong dan punya setidaknya 4 kolom
-          if (row.length >= 4 && row[0]) { 
-            
-            // Fungsi pembersih format angka
-            const cleanNumber = (val) => {
-              if (!val) return "";
-              return String(val).replace(/[^0-9]/g, '');
-            };
-
-            newProducts.push({
-              nama: String(row[0] || ""),
-              varian: String(row[1] || ""),
-              hNormal: cleanNumber(row[2]),
-              hPromo: cleanNumber(row[3]),
-              // Kolom ke-5 (index 4) adalah Satuan
-              satuan: row[4] ? (String(row[4]).startsWith('/') ? String(row[4]) : '/' + String(row[4])) : ""
-            });
-            addedCount++;
-          }
-        }
-
-        if (addedCount > 0) {
-          products = newProducts; // Ganti data lama
-          renderTable();
-          resetPageAndUpdate();
-          showToast(`✅ Berhasil mengimport ${addedCount} produk!`);
-        } else {
-          showToast("❌ File Excel kosong atau format tidak sesuai.", true);
-        }
-
-      } catch (err) {
-        console.error(err);
-        showToast("❌ Gagal membaca file. Pastikan formatnya .xlsx", true);
-      }
-    };
-    
-    // Baca sebagai array buffer agar bisa dibaca library XLSX
-    reader.readAsArrayBuffer(file);
-    event.target.value = ''; // Reset agar bisa upload file yang sama
+  function prevPage() {
+    if (currentPage > 1) {
+      currentPage--;
+      updateNav();
+    }
   }
 
-  // --- FUNGSI NAVIGASI ---
-  function nextPage() { if (currentPage < totalPages) { currentPage++; updateNav(); } }
-  function prevPage() { if (currentPage > 1) { currentPage--; updateNav(); } }
   function updateNav() {
     document.getElementById('pageInfo').textContent = `Halaman ${currentPage} dari ${totalPages}`;
-    document.querySelectorAll('.pdf-page').forEach((el, index) => {
-      if (index + 1 === currentPage) el.classList.add('active');
-      else el.classList.remove('active');
+    document.querySelectorAll('#pagesContainer .pdf-scale-wrap').forEach((wrap, index) => {
+      const page = wrap.querySelector('.pdf-page');
+      if (!page) return;
+      if (index + 1 === currentPage) page.classList.add('active');
+      else page.classList.remove('active');
     });
   }
-  function resetPageAndUpdate() { currentPage = 1; updatePreview(); }
+
+  function resetPageAndUpdate() {
+    currentPage = 1;
+    updatePreview();
+  }
+
+  // ===== BASE64 =====
+  function encodeBase64(str) {
+    const bytes = new TextEncoder().encode(str);
+    let binary = '';
+    for (let i = 0; i < bytes.length; i++) binary += String.fromCharCode(bytes[i]);
+    return btoa(binary);
+  }
+
+  function decodeBase64(b64) {
+    const binary = atob(b64);
+    const bytes = new Uint8Array(binary.length);
+    for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+    return new TextDecoder().decode(bytes);
+  }
 
   function copyBackupCode() {
     const data = {
-      ukuranKertas: document.getElementById('ukuranKertas').value, gridKolom: document.getElementById('gridKolom').value,
-      gridBaris: document.getElementById('gridBaris').value, fontFamily: document.getElementById('fontFamily').value,
-      skalaTeks: document.getElementById('skalaTeks').value, jarakKotak: document.getElementById('jarakKotak').value,
-      namaPromo: document.getElementById('namaPromo').value, subPromo: document.getElementById('subPromo').value,
-      syarat: document.getElementById('syarat').value, periode: document.getElementById('periode').value, products: products
+      ukuranKertas: document.getElementById('ukuranKertas').value,
+      gridKolom: document.getElementById('gridKolom').value,
+      gridBaris: document.getElementById('gridBaris').value,
+      fontFamily: document.getElementById('fontFamily').value,
+      skalaTeks: document.getElementById('skalaTeks').value,
+      jarakKotak: document.getElementById('jarakKotak').value,
+      namaPromo: document.getElementById('namaPromo').value,
+      subPromo: document.getElementById('subPromo').value,
+      syarat: document.getElementById('syarat').value,
+      periode: document.getElementById('periode').value,
+      products: products
     };
-    const textCode = btoa(unescape(encodeURIComponent(JSON.stringify(data))));
+
+    const textCode = encodeBase64(JSON.stringify(data));
+    document.getElementById('pasteArea').value = textCode;
+
     navigator.clipboard.writeText(textCode).then(() => {
       showToast("✅ Kode backup berhasil disalin!");
-      document.getElementById('pasteArea').value = textCode;
-    }).catch(err => {
-      document.getElementById('pasteArea').value = textCode;
+    }).catch(() => {
       showToast("⚠️ Silakan copy manual teks di kotak bawah.", true);
     });
   }
 
   function restoreFromPaste() {
     const code = document.getElementById('pasteArea').value.trim();
-    if (!code) { showToast("⚠️ Kotak paste masih kosong!", true); return; }
+    if (!code) {
+      showToast("⚠️ Kotak paste masih kosong!", true);
+      return;
+    }
+
     try {
-      const decoded = decodeURIComponent(escape(atob(code)));
+      const decoded = decodeBase64(code);
       const data = JSON.parse(decoded);
+
       if (!data.products) throw new Error("Format data tidak valid");
+
       document.getElementById('ukuranKertas').value = data.ukuranKertas || 'A4';
       document.getElementById('gridKolom').value = data.gridKolom || '2';
       document.getElementById('gridBaris').value = data.gridBaris || '3';
@@ -429,13 +453,17 @@
       document.getElementById('subPromo').value = data.subPromo || '';
       document.getElementById('syarat').value = data.syarat || '';
       document.getElementById('periode').value = data.periode || '';
+
       products = data.products;
+
       renderTable();
       resetPageAndUpdate();
       showToast("✅ Data berhasil dipulihkan!");
       document.getElementById('pasteArea').value = "";
+
     } catch (err) {
       showToast("❌ Kode tidak valid atau rusak!", true);
+      console.error(err);
     }
   }
 
@@ -450,7 +478,9 @@
     document.getElementById('subPromo').value = '';
     document.getElementById('syarat').value = '';
     document.getElementById('periode').value = '';
+
     products = [{ nama: "", varian: "", hNormal: "", hPromo: "", satuan: "" }];
+
     renderTable();
     resetPageAndUpdate();
     showToast("🗑️ Data berhasil dikosongkan!");
@@ -459,19 +489,42 @@
   function renderTable() {
     const tbody = document.getElementById('tbodyProduk');
     tbody.innerHTML = '';
+
     products.forEach((p, index) => {
       const tr = document.createElement('tr');
-      
-      const fields = ['nama', 'varian', 'hNormal', 'hPromo', 'satuan'];
-      fields.forEach(field => {
-        const td = document.createElement('td');
-        const input = document.createElement('input');
-        input.type = (field === 'hNormal' || field === 'hPromo') ? 'number' : 'text';
-        input.value = p[field] || '';
-        if (field === 'satuan') input.placeholder = '/Pcs';
-        input.oninput = (e) => { products[index][field] = e.target.value; updatePreview(); };
-        td.appendChild(input); tr.appendChild(td);
-      });
+
+      const tdNama = document.createElement('td');
+      const inputNama = document.createElement('input');
+      inputNama.type = 'text'; inputNama.value = p.nama;
+      inputNama.oninput = (e) => { products[index].nama = e.target.value; updatePreviewDebounced(); };
+      tdNama.appendChild(inputNama); tr.appendChild(tdNama);
+
+      const tdVarian = document.createElement('td');
+      const inputVarian = document.createElement('input');
+      inputVarian.type = 'text'; inputVarian.value = p.varian;
+      inputVarian.oninput = (e) => { products[index].varian = e.target.value; updatePreviewDebounced(); };
+      tdVarian.appendChild(inputVarian); tr.appendChild(tdVarian);
+
+      const tdHNormal = document.createElement('td');
+      const inputHNormal = document.createElement('input');
+      inputHNormal.type = 'number'; inputHNormal.value = p.hNormal;
+      inputHNormal.min = '0'; inputHNormal.step = '1';
+      inputHNormal.oninput = (e) => { products[index].hNormal = e.target.value; updatePreviewDebounced(); };
+      tdHNormal.appendChild(inputHNormal); tr.appendChild(tdHNormal);
+
+      const tdHPromo = document.createElement('td');
+      const inputHPromo = document.createElement('input');
+      inputHPromo.type = 'number'; inputHPromo.value = p.hPromo;
+      inputHPromo.min = '0'; inputHPromo.step = '1';
+      inputHPromo.oninput = (e) => { products[index].hPromo = e.target.value; updatePreviewDebounced(); };
+      tdHPromo.appendChild(inputHPromo); tr.appendChild(tdHPromo);
+
+      const tdSatuan = document.createElement('td');
+      const inputSatuan = document.createElement('input');
+      inputSatuan.type = 'text'; inputSatuan.value = p.satuan;
+      inputSatuan.placeholder = '/Pcs';
+      inputSatuan.oninput = (e) => { products[index].satuan = e.target.value; updatePreviewDebounced(); };
+      tdSatuan.appendChild(inputSatuan); tr.appendChild(tdSatuan);
 
       const tdHapus = document.createElement('td');
       const btnHapus = document.createElement('button');
@@ -479,7 +532,7 @@
       btnHapus.textContent = 'X';
       btnHapus.onclick = () => hapusProduk(index);
       tdHapus.appendChild(btnHapus); tr.appendChild(tdHapus);
-      
+
       tbody.appendChild(tr);
     });
   }
@@ -491,12 +544,16 @@
   }
 
   function hapusProduk(index) {
-    if (products.length <= 1) { showToast("⚠️ Minimal harus ada 1 produk!", true); return; }
+    if (products.length <= 1) {
+      showToast("⚠️ Minimal harus ada 1 produk!", true);
+      return;
+    }
     products.splice(index, 1);
     renderTable();
     updatePreview();
   }
 
+  // ===== UPDATE PREVIEW =====
   function updatePreview() {
     const paperType = document.getElementById('ukuranKertas').value;
     const cols = parseInt(document.getElementById('gridKolom').value);
@@ -504,7 +561,7 @@
     const paper = ukuranKertas[paperType];
     const pagesContainer = document.getElementById('pagesContainer');
     const pageNav = document.getElementById('pageNav');
-    
+
     const gap = parseInt(document.getElementById('jarakKotak').value);
     const slotsPerPage = cols * rows;
 
@@ -512,15 +569,13 @@
     const subPromo = document.getElementById('subPromo').value;
     const syarat = document.getElementById('syarat').value;
     const periode = document.getElementById('periode').value;
-    const fontFamily = document.getElementById('fontFamily').value; 
+
+    const fontFamily = document.getElementById('fontFamily').value;
     const skalaTeks = parseFloat(document.getElementById('skalaTeks').value);
 
-    const formatRp = (num) => {
-      if (!num || num === "") return "";
-      return new Intl.NumberFormat('id-ID').format(num);
-    };
-    
-    let fontBase = ((paper.w / cols) / 13) * skalaTeks; 
+    const formatRp = (num) => new Intl.NumberFormat('id-ID').format(num);
+
+    let fontBase = ((paper.w / cols) / 13) * skalaTeks;
     if (gap > 0) fontBase *= 0.95;
 
     totalPages = Math.ceil(products.length / slotsPerPage);
@@ -540,7 +595,7 @@
       const pageDiv = document.createElement('div');
       pageDiv.className = `pdf-page ${p === currentPage ? 'active' : ''}`;
       pageDiv.id = `page-${p}`;
-      
+
       pageDiv.style.width = paper.w + 'mm';
       pageDiv.style.height = paper.h + 'mm';
       pageDiv.style.gridTemplateColumns = `repeat(${cols}, 1fr)`;
@@ -571,7 +626,7 @@
 
         let nominal = prodData.hPromo && prodData.hPromo !== "0" ? formatRp(prodData.hPromo) : "";
         let currency = prodData.hPromo && prodData.hPromo !== "0" ? "Rp" : "";
-        
+
         let hargaPromoHTML = `
           <div class="price-container">
             <span class="currency" style="font-family: '${fontFamily}', sans-serif; font-size:${fontBase*2}pt">${currency}</span>
@@ -588,12 +643,12 @@
             </div>
             <div class="product-name" style="font-family: '${fontFamily}', sans-serif; font-size:${fontBase*2.4}pt">${prodData.nama}</div>
             <div class="product-variant" style="font-size:${fontBase*1.1}pt">${prodData.varian}</div>
-            
+
             <div style="width: 100%; display: flex; flex-direction: column; justify-content: center; align-items: center; margin-top: auto; margin-bottom: 1mm;">
               ${hargaCoretHTML}
               ${hargaPromoHTML}
             </div>
-            
+
             <div class="card-footer">
               <div class="terms" style="font-size:${fontBase*0.7}pt">${syarat}</div>
               <div class="period" style="font-size:${fontBase*0.7}pt">PERIODE : ${periode}</div>
@@ -601,55 +656,208 @@
           </div>
         `;
       }
+
       pageDiv.innerHTML = pageContent;
-      pagesContainer.appendChild(pageDiv);
+
+      const wrap = document.createElement('div');
+      wrap.className = 'pdf-scale-wrap';
+      wrap.appendChild(pageDiv);
+      pagesContainer.appendChild(wrap);
+
+      resizeObserver.observe(wrap);
+    }
+
+    applyPreviewScale();
+  }
+
+  // ===== AI CHAT =====
+  async function chatWithAI() {
+    const input = document.getElementById('aiChatInput');
+    const msg = input.value.trim();
+    if (!msg) {
+      showToast("⚠️ Ketik dulu deskripsi promonya!", true);
+      return;
+    }
+
+    showToast("⏳ AI sedang berpikir...");
+
+    try {
+      const res = await fetch(AI_ENDPOINT, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ type: 'chat', message: msg })
+      });
+      const data = await res.json();
+
+      if (data.error) {
+        showToast("❌ " + data.error, true);
+        return;
+      }
+
+      applyAIResultToForm(data);
+      showToast("✅ Form berhasil diisi AI!");
+      input.value = '';
+
+    } catch (err) {
+      console.error(err);
+      showToast("❌ Gagal menghubungi AI!", true);
     }
   }
 
+  // ===== AI EXTRACT IMAGE =====
+  async function extractFromImage(file) {
+    if (!file) return;
+
+    if (file.size > 7 * 1024 * 1024) {
+      showToast("⚠️ Gambar maksimal 7MB!", true);
+      return;
+    }
+
+    showToast("⏳ AI sedang membaca gambar...");
+
+    try {
+      const base64 = await new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result.split(',')[1]);
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+
+      const res = await fetch(AI_ENDPOINT, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          type: 'image',
+          image: base64,
+          mimeType: file.type
+        })
+      });
+      const data = await res.json();
+
+      if (data.error) {
+        showToast("❌ " + data.error, true);
+        return;
+      }
+
+      applyAIResultToForm(data);
+      showToast("✅ Gambar berhasil diekstrak!");
+
+    } catch (err) {
+      console.error(err);
+      showToast("❌ Gagal memproses gambar!", true);
+    }
+  }
+
+  // ===== APPLY AI RESULT TO FORM =====
+  function applyAIResultToForm(data) {
+    if (data.namaPromo) document.getElementById('namaPromo').value = data.namaPromo;
+    if (data.subPromo) document.getElementById('subPromo').value = data.subPromo;
+    if (data.syarat) document.getElementById('syarat').value = data.syarat;
+    if (data.periode) document.getElementById('periode').value = data.periode;
+
+    if (data.products && data.products.length > 0) {
+      products = data.products.map(p => ({
+        nama: p.nama || "",
+        varian: p.varian || "",
+        hNormal: p.hNormal != null ? String(p.hNormal) : "",
+        hPromo: p.hPromo != null ? String(p.hPromo) : "",
+        satuan: p.satuan || "/Pcs"
+      }));
+      renderTable();
+      updatePreview();
+    }
+  }
+
+  // ===== GENERATE PDF =====
   async function generatePDF() {
+    if (isGenerating) return;
+
     const paperType = document.getElementById('ukuranKertas').value;
     const paper = ukuranKertas[paperType];
 
-    await document.fonts.ready;
-    showToast("⏳ Sedang memproses PDF...");
+    isGenerating = true;
+    const btnDownload = document.getElementById('btnDownload');
+    const btnPrev = document.getElementById('btnPrev');
+    const btnNext = document.getElementById('btnNext');
+    btnDownload.disabled = true;
+    btnPrev.disabled = true;
+    btnNext.disabled = true;
 
     try {
+      await document.fonts.ready;
+      showToast("⏳ Sedang memproses PDF...");
+
       const pdf = new jsPDF('p', 'mm', [paper.w, paper.h]);
-      const pageElements = document.querySelectorAll('.pdf-page');
+      const pageElements = document.querySelectorAll('#pagesContainer .pdf-page');
 
       for (let i = 0; i < pageElements.length; i++) {
         const element = pageElements[i];
+
         const originalClass = element.className;
+        const originalInlineDisplay = element.style.display;
+        const originalInlineTransform = element.style.transform;
+        const originalZoom = element.style.zoom;
+
         element.style.display = 'grid';
-        element.classList.add('active'); 
-        element.style.zoom = '1'; 
-        
-        const canvas = await html2canvas(element, { scale: 3, useCORS: true, logging: false, backgroundColor: '#ffffff' });
+        element.classList.add('active');
+        element.style.zoom = '1';
+        element.style.transform = 'none';
+
+        const canvas = await html2canvas(element, {
+          scale: 3,
+          useCORS: true,
+          logging: false,
+          backgroundColor: '#ffffff'
+        });
+
         const imgData = canvas.toDataURL('image/jpeg', 1.0);
-        
+
         if (i > 0) pdf.addPage();
         pdf.addImage(imgData, 'JPEG', 0, 0, paper.w, paper.h);
 
         element.className = originalClass;
-        element.style.zoom = ''; 
-        if (i !== currentPage - 1) element.style.display = '';
+        element.style.display = originalInlineDisplay;
+        element.style.transform = originalInlineTransform;
+        element.style.zoom = originalZoom;
       }
 
       pdf.save(`Template_Promo_${paperType}.pdf`);
       showToast("✅ PDF berhasil didownload!");
-      
+
     } catch (error) {
       console.error("Gagal membuat PDF: ", error);
       showToast("❌ Gagal membuat PDF!", true);
+    } finally {
+      isGenerating = false;
+      btnDownload.disabled = false;
+      btnPrev.disabled = false;
+      btnNext.disabled = false;
     }
   }
 
-  window.onload = () => {
+  // ===== INIT =====
+  function init() {
     products = [...defaultProducts];
     renderTable();
-    updatePreview();
-  };
+
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(() => updatePreview());
+    } else {
+      updatePreview();
+    }
+
+    window.addEventListener('resize', () => {
+      clearTimeout(debounceTimer);
+      debounceTimer = setTimeout(applyPreviewScale, 100);
+    });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
 </script>
 
 </body>
-  </html>
+</html>
