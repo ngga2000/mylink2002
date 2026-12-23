@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Pembuat Template Promo PDF + AI</title>
+<title>Pembuat Template Promo PDF + AI Gambar</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&display=swap" rel="stylesheet">
@@ -253,17 +253,11 @@
     </div>
     <button onclick="tambahProduk()" style="background: #10b981; margin-top: 10px;">+ Tambah Produk</button>
 
-    <!-- ===== AI BANTU ISI FORM ===== -->
+    <!-- ===== AI UPLOAD GAMBAR ===== -->
     <div style="margin-top: 20px; border-top: 2px dashed #ccc; padding-top: 15px;">
       <h3 style="margin: 0 0 10px 0; font-size: 15px; color: #1e3a5f;">🤖 AI Bantu Isi Form</h3>
 
-      <label for="aiChatInput">Ketik deskripsi promo:</label>
-      <input type="text" id="aiChatInput" placeholder="Contoh: promo snack diskon 30% akhir bulan">
-      <button onclick="chatWithAI()" style="background: #8b5cf6; margin-top: 5px;">
-        💬 Minta AI Isi Form
-      </button>
-
-      <label for="aiImageInput" style="margin-top: 15px;">Atau upload gambar brosur:</label>
+      <label for="aiImageInput">Upload gambar brosur:</label>
       <input type="file" id="aiImageInput" accept="image/jpeg,image/png,image/webp"
              onchange="extractFromImage(this.files[0])"
              style="padding: 8px; border: 1px solid #cfd8e3; border-radius: 6px; width: 100%;">
@@ -668,40 +662,6 @@
     }
 
     applyPreviewScale();
-  }
-
-  // ===== AI CHAT =====
-  async function chatWithAI() {
-    const input = document.getElementById('aiChatInput');
-    const msg = input.value.trim();
-    if (!msg) {
-      showToast("⚠️ Ketik dulu deskripsi promonya!", true);
-      return;
-    }
-
-    showToast("⏳ AI sedang berpikir...");
-
-    try {
-      const res = await fetch(AI_ENDPOINT, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ type: 'chat', message: msg })
-      });
-      const data = await res.json();
-
-      if (data.error) {
-        showToast("❌ " + data.error, true);
-        return;
-      }
-
-      applyAIResultToForm(data);
-      showToast("✅ Form berhasil diisi AI!");
-      input.value = '';
-
-    } catch (err) {
-      console.error(err);
-      showToast("❌ Gagal menghubungi AI!", true);
-    }
   }
 
   // ===== AI EXTRACT IMAGE =====
