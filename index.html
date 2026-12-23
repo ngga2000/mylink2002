@@ -65,7 +65,17 @@
   .produk-table td { padding: 6px; border-bottom: 1px solid #e5e7eb; vertical-align: top; }
   .produk-table input { padding: 8px; font-size: 12px; margin-bottom: 0; }
 
-  .preview-area { background: #fff; padding: 15px; border-radius: 14px; box-shadow: 0 8px 30px rgba(0,0,0,.1); width: 100%; display: flex; flex-direction: column; align-items: center; }
+  /* ===== PREVIEW AREA ===== */
+  .preview-area {
+    background: #fff;
+    padding: 15px;
+    border-radius: 14px;
+    box-shadow: 0 8px 30px rgba(0,0,0,.1);
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
   @media (min-width: 1024px) {
     .preview-area { flex: 2; min-width: 400px; max-height: 95vh; overflow: auto; padding: 20px; }
   }
@@ -76,19 +86,17 @@
 
   .preview-title { font-weight: 700; color: #666; margin-bottom: 10px; font-size: 14px; }
 
+  /* Wrapper preview: tidak pakai scroll horizontal agar fit perangkat */
   .pdf-wrapper-mobile {
     width: 100%;
     display: flex;
-    justify-content: flex-start;
+    justify-content: center;
     align-items: flex-start;
-    overflow-x: auto;
-    -webkit-overflow-scrolling: touch;
-    padding-bottom: 20px;
-  }
-  @media (min-width: 1024px) {
-    .pdf-wrapper-mobile { justify-content: center; }
+    overflow: visible;
+    padding-bottom: 10px;
   }
 
+  /* Halaman PDF asli (ukuran mm), diskalakan oleh JS */
   .pdf-page {
     background: white;
     padding: 0;
@@ -97,6 +105,7 @@
     transform-origin: top left;
     flex-shrink: 0;
     display: none;
+    border-radius: 6px;
   }
   .pdf-page.active { display: grid; }
 
@@ -104,16 +113,9 @@
     position: relative;
     overflow: hidden;
     flex-shrink: 0;
-  }
-
-  .pdf-page-scale {
-    transform-origin: top left;
-  }
-  @media (max-width: 1023px) {
-    .pdf-page-scale { transform: scale(0.45); }
-  }
-  @media (min-width: 1024px) {
-    .pdf-page-scale { transform: scale(0.85); }
+    border-radius: 8px;
+    box-shadow: 0 8px 28px rgba(0,0,0,.18);
+    transition: width .2s ease, height .2s ease;
   }
 
   .promo-card { border: 2px solid #000; display: flex; flex-direction: column; align-items: center; justify-content: space-between; padding: 2mm; text-align: center; box-sizing: border-box; overflow: hidden; border-radius: 4mm; }
@@ -132,11 +134,55 @@
   .card-footer { width: 100%; font-weight: 700; margin-top: auto; font-family: 'Montserrat', sans-serif; }
   .terms { text-transform: uppercase; margin-bottom: 1mm; }
   .period { border-top: 1px solid #000; padding-top: 1mm; }
+
+  /* ===== LOADING OVERLAY UNTUK AI GAMBAR ===== */
+  .ai-loading-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.55);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 10000;
+    padding: 20px;
+  }
+  .ai-loading-overlay.show { display: flex; }
+
+  .ai-loading-box {
+    background: #fff;
+    border-radius: 14px;
+    padding: 24px 28px;
+    max-width: 340px;
+    width: 100%;
+    text-align: center;
+    box-shadow: 0 20px 50px rgba(0,0,0,.3);
+  }
+  .ai-loading-spinner {
+    width: 44px;
+    height: 44px;
+    margin: 0 auto 14px;
+    border: 4px solid #e5e7eb;
+    border-top-color: #8b5cf6;
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .ai-loading-title { font-weight: 900; color: #1e3a5f; font-size: 15px; margin-bottom: 6px; }
+  .ai-loading-step { color: #666; font-size: 13px; font-weight: 600; }
 </style>
 </head>
 <body>
 
 <div id="toast" class="toast"></div>
+
+<!-- Overlay loading AI gambar -->
+<div id="aiLoadingOverlay" class="ai-loading-overlay">
+  <div class="ai-loading-box">
+    <div class="ai-loading-spinner"></div>
+    <div class="ai-loading-title">Memproses Gambar Brosur</div>
+    <div class="ai-loading-step" id="aiLoadingStep">Mengunggah gambar...</div>
+  </div>
+</div>
 
 <div class="app-container">
 
@@ -259,7 +305,7 @@
 
       <label for="aiImageInput">Upload gambar brosur:</label>
       <input type="file" id="aiImageInput" accept="image/jpeg,image/png,image/webp"
-             onchange="extractFromImage(this.files[0])"
+             onchange="extractFromImage(this.files[0], this)"
              style="padding: 8px; border: 1px solid #cfd8e3; border-radius: 6px; width: 100%;">
       <small style="color: #666; font-size: 11px;">Format: JPG/PNG/WEBP, maks 7MB</small>
     </div>
@@ -313,12 +359,10 @@
   let toastTimer = null;
   let debounceTimer = null;
   let isGenerating = false;
-  let previewScale = 1;
+  let isExtracting = false;
 
-  // ===== AI ENDPOINT =====
   const AI_ENDPOINT = 'https://ylvdunjlekvrahkssnvj.supabase.co/functions/v1/ai-proxy';
 
-  // ===== TOAST =====
   function showToast(message, isError = false) {
     const toast = document.getElementById('toast');
     toast.textContent = message;
@@ -327,34 +371,56 @@
     toastTimer = setTimeout(() => { toast.className = 'toast'; }, 3000);
   }
 
-  // ===== DEBOUNCE =====
   function updatePreviewDebounced() {
     clearTimeout(debounceTimer);
     debounceTimer = setTimeout(updatePreview, 150);
   }
 
-  // ===== SKALA PREVIEW =====
-  function getPreviewScale() {
-    return window.matchMedia('(max-width: 1023px)').matches ? 0.45 : 0.85;
+  /* ===== SKALA PREVIEW AUTO-FIT ===== */
+  function getAvailablePreviewWidth() {
+    const wrapper = document.querySelector('.pdf-wrapper-mobile');
+    if (!wrapper) return 800;
+    // Sisakan sedikit padding agar tidak mepet
+    return Math.max(200, wrapper.clientWidth - 8);
   }
 
   function applyPreviewScale() {
-    previewScale = getPreviewScale();
-    document.querySelectorAll('#pagesContainer .pdf-scale-wrap').forEach(wrap => {
-      const page = wrap.querySelector('.pdf-page');
-      if (!page) return;
-      const wMm = parseFloat(page.style.width);
-      const hMm = parseFloat(page.style.height);
-      const wPx = wMm * 3.7795275591;
-      const hPx = hMm * 3.7795275591;
-      wrap.style.width = (wPx * previewScale) + 'px';
-      wrap.style.height = (hPx * previewScale) + 'px';
+    const container = document.getElementById('pagesContainer');
+    if (!container) return;
+
+    const activeWrap = container.querySelector('.pdf-scale-wrap');
+    if (!activeWrap) return;
+
+    const page = activeWrap.querySelector('.pdf-page');
+    if (!page) return;
+
+    const wMm = parseFloat(page.style.width);
+    const hMm = parseFloat(page.style.height);
+    if (!wMm || !hMm) return;
+
+    const wPx = wMm * 3.7795275591;
+    const hPx = hMm * 3.7795275591;
+
+    const availW = getAvailablePreviewWidth();
+    const maxScale = window.matchMedia('(max-width: 1023px)').matches ? 1 : 0.95;
+    const scale = Math.min(availW / wPx, maxScale);
+
+    // Terapkan ke SEMUA halaman agar ukuran konsisten
+    container.querySelectorAll('.pdf-scale-wrap').forEach(wrap => {
+      const pg = wrap.querySelector('.pdf-page');
+      if (!pg) return;
+      const w = parseFloat(pg.style.width) * 3.7795275591;
+      const h = parseFloat(pg.style.height) * 3.7795275591;
+
+      pg.style.transform = `scale(${scale})`;
+      wrap.style.width = (w * scale) + 'px';
+      wrap.style.height = (h * scale) + 'px';
     });
   }
 
   const resizeObserver = new ResizeObserver(() => applyPreviewScale());
 
-  // ===== NAVIGASI =====
+  /* ===== NAVIGASI ===== */
   function nextPage() {
     if (currentPage < totalPages) {
       currentPage++;
@@ -377,6 +443,7 @@
       if (index + 1 === currentPage) page.classList.add('active');
       else page.classList.remove('active');
     });
+    applyPreviewScale();
   }
 
   function resetPageAndUpdate() {
@@ -384,7 +451,7 @@
     updatePreview();
   }
 
-  // ===== BASE64 =====
+  /* ===== BASE64 ===== */
   function encodeBase64(str) {
     const bytes = new TextEncoder().encode(str);
     let binary = '';
@@ -547,7 +614,7 @@
     updatePreview();
   }
 
-  // ===== UPDATE PREVIEW =====
+  /* ===== UPDATE PREVIEW ===== */
   function updatePreview() {
     const paperType = document.getElementById('ukuranKertas').value;
     const cols = parseInt(document.getElementById('gridKolom').value);
@@ -661,27 +728,53 @@
       resizeObserver.observe(wrap);
     }
 
-    applyPreviewScale();
+    // Terapkan skala setelah render selesai
+    requestAnimationFrame(() => {
+      applyPreviewScale();
+      // fallback kalau font/ukuran berubah
+      setTimeout(applyPreviewScale, 120);
+    });
   }
 
-  // ===== AI EXTRACT IMAGE =====
-  async function extractFromImage(file) {
+  /* ===== LOADING OVERLAY ===== */
+  function showAiLoading(stepText) {
+    document.getElementById('aiLoadingStep').textContent = stepText || "Mengunggah gambar...";
+    document.getElementById('aiLoadingOverlay').classList.add('show');
+  }
+
+  function updateAiLoading(stepText) {
+    document.getElementById('aiLoadingStep').textContent = stepText;
+  }
+
+  function hideAiLoading() {
+    document.getElementById('aiLoadingOverlay').classList.remove('show');
+  }
+
+  /* ===== AI EXTRACT IMAGE ===== */
+  async function extractFromImage(file, inputEl) {
     if (!file) return;
+    if (isExtracting) return;
 
     if (file.size > 7 * 1024 * 1024) {
       showToast("⚠️ Gambar maksimal 7MB!", true);
+      if (inputEl) inputEl.value = '';
       return;
     }
 
-    showToast("⏳ AI sedang membaca gambar...");
+    isExtracting = true;
+    showAiLoading("Membaca file gambar...");
 
     try {
+      // Langkah 1: baca file ke base64
       const base64 = await new Promise((resolve, reject) => {
         const reader = new FileReader();
         reader.onload = () => resolve(reader.result.split(',')[1]);
         reader.onerror = reject;
         reader.readAsDataURL(file);
       });
+
+      // Langkah 2: kirim ke AI
+      updateAiLoading("Mengirim gambar ke AI & mengekstrak data...");
 
       const res = await fetch(AI_ENDPOINT, {
         method: 'POST',
@@ -692,23 +785,31 @@
           mimeType: file.type
         })
       });
+
+      updateAiLoading("Memproses hasil ekstraksi...");
+
       const data = await res.json();
 
-      if (data.error) {
-        showToast("❌ " + data.error, true);
-        return;
+      if (!res.ok || data.error) {
+        throw new Error(data.error || `Gagal ekstrak (HTTP ${res.status})`);
       }
 
+      // Langkah 3: terapkan ke form
       applyAIResultToForm(data);
       showToast("✅ Gambar berhasil diekstrak!");
 
     } catch (err) {
       console.error(err);
-      showToast("❌ Gagal memproses gambar!", true);
+      showToast("❌ " + (err.message || "Gagal memproses gambar!"), true);
+    } finally {
+      isExtracting = false;
+      hideAiLoading();
+      // Reset input agar bisa upload file yang sama lagi
+      if (inputEl) inputEl.value = '';
     }
   }
 
-  // ===== APPLY AI RESULT TO FORM =====
+  /* ===== APPLY AI RESULT TO FORM ===== */
   function applyAIResultToForm(data) {
     if (data.namaPromo) document.getElementById('namaPromo').value = data.namaPromo;
     if (data.subPromo) document.getElementById('subPromo').value = data.subPromo;
@@ -728,7 +829,7 @@
     }
   }
 
-  // ===== GENERATE PDF =====
+  /* ===== GENERATE PDF ===== */
   async function generatePDF() {
     if (isGenerating) return;
 
@@ -781,6 +882,9 @@
         element.style.zoom = originalZoom;
       }
 
+      // Kembalikan skala preview setelah generate
+      applyPreviewScale();
+
       pdf.save(`Template_Promo_${paperType}.pdf`);
       showToast("✅ PDF berhasil didownload!");
 
@@ -795,7 +899,7 @@
     }
   }
 
-  // ===== INIT =====
+  /* ===== INIT ===== */
   function init() {
     products = [...defaultProducts];
     renderTable();
