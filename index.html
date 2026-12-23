@@ -386,7 +386,7 @@
     debounceTimer = setTimeout(updatePreview, 150);
   }
 
-  /* ===== SKALA PREVIEW AUTO-FIT (hanya halaman aktif) ===== */
+  /* ===== SKALA PREVIEW AUTO-FIT ===== */
   function getAvailablePreviewWidth() {
     const wrapper = document.querySelector('.pdf-wrapper-mobile');
     if (!wrapper) return 800;
@@ -607,17 +607,19 @@
       inputVarian.oninput = (e) => { products[index].varian = e.target.value; updatePreviewDebounced(); };
       tdVarian.appendChild(inputVarian); tr.appendChild(tdVarian);
 
+      // H. Normal → text (bisa angka atau teks)
       const tdHNormal = document.createElement('td');
       const inputHNormal = document.createElement('input');
-      inputHNormal.type = 'number'; inputHNormal.value = p.hNormal;
-      inputHNormal.min = '0'; inputHNormal.step = '1';
+      inputHNormal.type = 'text'; inputHNormal.value = p.hNormal;
+      inputHNormal.placeholder = '10800 atau 10.800';
       inputHNormal.oninput = (e) => { products[index].hNormal = e.target.value; updatePreviewDebounced(); };
       tdHNormal.appendChild(inputHNormal); tr.appendChild(tdHNormal);
 
+      // H. Promo → text (bisa angka atau teks)
       const tdHPromo = document.createElement('td');
       const inputHPromo = document.createElement('input');
-      inputHPromo.type = 'number'; inputHPromo.value = p.hPromo;
-      inputHPromo.min = '0'; inputHPromo.step = '1';
+      inputHPromo.type = 'text'; inputHPromo.value = p.hPromo;
+      inputHPromo.placeholder = '9700 atau Rp 9.700';
       inputHPromo.oninput = (e) => { products[index].hPromo = e.target.value; updatePreviewDebounced(); };
       tdHPromo.appendChild(inputHPromo); tr.appendChild(tdHPromo);
 
@@ -655,6 +657,21 @@
     updatePreview();
   }
 
+  /* ===== HELPER: FORMAT HARGA (ANGKA ATAU TEKS) ===== */
+  function formatHarga(val) {
+    if (val == null) return "";
+    const str = String(val).trim();
+    if (str === "") return "";
+
+    // Kalau murni angka (hanya digit, boleh minus? tidak perlu) → format ribuan
+    if (/^\d+$/.test(str)) {
+      return new Intl.NumberFormat('id-ID').format(parseInt(str, 10));
+    }
+
+    // Kalau sudah ada huruf/teks/titik → tampilkan apa adanya
+    return str;
+  }
+
   /* ===== UPDATE PREVIEW ===== */
   function updatePreview() {
     const paperType = document.getElementById('ukuranKertas').value;
@@ -674,8 +691,6 @@
 
     const fontFamily = document.getElementById('fontFamily').value;
     const skalaTeks = parseFloat(document.getElementById('skalaTeks').value);
-
-    const formatRp = (num) => new Intl.NumberFormat('id-ID').format(num);
 
     let fontBase = ((paper.w / cols) / 13) * skalaTeks;
     if (gap > 0) fontBase *= 0.95;
@@ -713,10 +728,10 @@
         const prodData = prod || { nama: "", varian: "", hNormal: "", hPromo: "", satuan: "" };
 
         let hargaCoretHTML = '';
-        if (prodData.hNormal && prodData.hNormal !== "") {
+        if (prodData.hNormal && prodData.hNormal.trim() !== "") {
           hargaCoretHTML = `
             <div class="price-normal-strike" style="font-family: '${fontFamily}', sans-serif; font-size:${fontBase*2.2}pt">
-              ${formatRp(prodData.hNormal)}
+              ${formatHarga(prodData.hNormal)}
             </div>
           `;
         }
@@ -726,8 +741,22 @@
           satuanHTML = `<span class="price-note" style="font-size:${fontBase*2.4}pt">${prodData.satuan}</span>`;
         }
 
-        let nominal = prodData.hPromo && prodData.hPromo !== "0" ? formatRp(prodData.hPromo) : "";
-        let currency = prodData.hPromo && prodData.hPromo !== "0" ? "Rp" : "";
+        // Harga promo: kalau isinya murni angka / angka+format → tampilkan Rp + nominal
+        // Kalau teks bebas (misal "GRATIS") → tidak paksa prefix Rp
+        let rawPromo = (prodData.hPromo || "").trim();
+        let nominal = "";
+        let currency = "";
+
+        if (rawPromo !== "" && rawPromo !== "0") {
+          if (/^[0-9.]+$/.test(rawPromo) || /^\d+$/.test(rawPromo)) {
+            nominal = formatHarga(rawPromo);
+            currency = "Rp";
+          } else {
+            // teks bebas → tampilkan apa adanya tanpa Rp otomatis
+            nominal = rawPromo;
+            currency = "";
+          }
+        }
 
         let hargaPromoHTML = `
           <div class="price-container">
@@ -892,7 +921,6 @@
         return;
       }
 
-      // 1. Simpan state asli
       const originalStates = [];
       allWraps.forEach((wrap, i) => {
         const page = pageElements[i];
@@ -905,7 +933,6 @@
         });
       });
 
-      // 2. Tampilkan SEMUA halaman sementara agar html2canvas bisa membacanya
       allWraps.forEach(wrap => {
         wrap.classList.add('active-wrap');
         wrap.style.display = 'block';
@@ -917,10 +944,8 @@
         page.style.zoom = '1';
       });
 
-      // 3. Tunggu browser selesai render
       await new Promise(resolve => requestAnimationFrame(() => setTimeout(resolve, 150)));
 
-      // 4. Capture satu per satu
       for (let i = 0; i < pageElements.length; i++) {
         const element = pageElements[i];
 
@@ -939,7 +964,6 @@
         pdf.addImage(imgData, 'JPEG', 0, 0, paper.w, paper.h);
       }
 
-      // 5. Kembalikan state asli
       allWraps.forEach((wrap, i) => {
         wrap.className = originalStates[i].wrapClass;
         wrap.style.display = '';
