@@ -359,7 +359,7 @@
   .currency { margin-right: 1mm; font-weight: 900; color: #111; }
   .price-promo { line-height: 0.9; font-weight: 900; color: #111; max-width: 100%; overflow-wrap: anywhere; }
   .price-normal-strike { text-decoration: line-through; text-decoration-thickness: 3px; color: #444; font-weight: 800; line-height: 1.1; display: block; margin-bottom: 1mm; max-width: 100%; overflow-wrap: anywhere; }
-  .price-normal-text { color: #333; font-weight: 800; line-height: 1.1; display: block; margin-bottom: 1mm; max-width: 100%; overflow-wrap: anywhere; } /* teks biasa tanpa coret */
+  .price-normal-text { color: #333; font-weight: 800; line-height: 1.1; display: block; margin-bottom: 1mm; max-width: 100%; overflow-wrap: anywhere; }
   .price-note { font-family: 'Montserrat', sans-serif; font-weight: 800; margin-left: 1.5mm; display: inline-block; line-height: 1; color: #111; }
 
   .card-footer {
@@ -624,6 +624,69 @@
 
   const AI_ENDPOINT = 'https://ylvdunjlekvrahkssnvj.supabase.co/functions/v1/ai-proxy';
 
+  /* ===== AUTO-SAVE LOCALSTORAGE ===== */
+  const STORAGE_KEY = 'promo_template_data_v1';
+  let autoSaveTimer = null;
+
+  function collectFormData() {
+    const get = id => document.getElementById(id).value;
+    return {
+      ukuranKertas: get('ukuranKertas'),
+      gridKolom: get('gridKolom'),
+      gridBaris: get('gridBaris'),
+      fontFamily: get('fontFamily'),
+      skalaTeks: get('skalaTeks'),
+      jarakKotak: get('jarakKotak'),
+      namaPromo: get('namaPromo'),
+      subPromo: get('subPromo'),
+      syarat: get('syarat'),
+      periode: get('periode'),
+      products: products
+    };
+  }
+
+  function autoSave() {
+    clearTimeout(autoSaveTimer);
+    autoSaveTimer = setTimeout(() => {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(collectFormData()));
+      } catch (e) {
+        console.warn('Auto-save gagal:', e);
+      }
+    }, 300);
+  }
+
+  function loadFromStorage() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return false;
+      const data = JSON.parse(raw);
+
+      if (data.ukuranKertas) document.getElementById('ukuranKertas').value = data.ukuranKertas;
+      if (data.gridKolom) document.getElementById('gridKolom').value = data.gridKolom;
+      if (data.gridBaris) document.getElementById('gridBaris').value = data.gridBaris;
+      if (data.fontFamily) document.getElementById('fontFamily').value = data.fontFamily;
+      if (data.skalaTeks) document.getElementById('skalaTeks').value = data.skalaTeks;
+      if (data.jarakKotak) document.getElementById('jarakKotak').value = data.jarakKotak;
+      if (data.namaPromo != null) document.getElementById('namaPromo').value = data.namaPromo;
+      if (data.subPromo != null) document.getElementById('subPromo').value = data.subPromo;
+      if (data.syarat != null) document.getElementById('syarat').value = data.syarat;
+      if (data.periode != null) document.getElementById('periode').value = data.periode;
+
+      if (Array.isArray(data.products) && data.products.length > 0) {
+        products = data.products;
+      }
+      return true;
+    } catch (e) {
+      console.warn('Load dari storage gagal:', e);
+      return false;
+    }
+  }
+
+  function clearStorage() {
+    try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+  }
+
   function showToast(message, isError = false) {
     const toast = document.getElementById('toast');
     toast.textContent = message;
@@ -834,6 +897,7 @@
 
     products = [{ nama: "", varian: "", hNormal: "", hPromo: "", satuan: "" }];
 
+    clearStorage();
     renderTable();
     resetPageAndUpdate();
     showToast("Data berhasil dikosongkan.");
@@ -987,7 +1051,6 @@
         const prod = products[globalIndex];
         const prodData = prod || { nama: "", varian: "", hNormal: "", hPromo: "", satuan: "" };
 
-        // ===== HARGA NORMAL: coret kalau angka, biasa kalau teks =====
         let hargaCoretHTML = '';
         const rawNormal = (prodData.hNormal || "").trim();
 
@@ -999,7 +1062,6 @@
               </div>
             `;
           } else {
-            // teks biasa, TIDAK dicoret
             hargaCoretHTML = `
               <div class="price-normal-text" style="font-family: '${fontFamily}', sans-serif; font-size:${fontBase*1.8}pt">
                 ${rawNormal}
@@ -1013,7 +1075,6 @@
           satuanHTML = `<span class="price-note" style="font-size:${fontBase*2.4}pt">${prodData.satuan}</span>`;
         }
 
-        // ===== HARGA PROMO =====
         let rawPromo = (prodData.hPromo || "").trim();
         let nominal = "";
         let currency = "";
@@ -1075,6 +1136,9 @@
       applyPreviewScale();
       setTimeout(applyPreviewScale, 120);
     });
+
+    // Auto-save setiap kali preview di-update
+    autoSave();
   }
 
   /* ===== LOADING OVERLAY ===== */
@@ -1268,6 +1332,12 @@
   /* ===== INIT ===== */
   function init() {
     products = [...defaultProducts];
+
+    const restored = loadFromStorage();
+    if (restored) {
+      showToast("Data sebelumnya dipulihkan.");
+    }
+
     renderTable();
 
     if (document.fonts && document.fonts.ready) {
