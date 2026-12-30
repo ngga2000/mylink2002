@@ -6,85 +6,257 @@
 <title>Pembuat Template Promo PDF + AI Gambar</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
-<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&display=swap" rel="stylesheet">
-<link href="https://fonts.googleapis.com/css2?family=Anton&display=swap" rel="stylesheet">
-<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@700&display=swap" rel="stylesheet">
-<link href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&display=swap" rel="stylesheet">
-<link href="https://fonts.googleapis.com/css2?family=Black+Ops+One&display=swap" rel="stylesheet">
-<link href="https://fonts.googleapis.com/css2?family=Permanent+Marker&display=swap" rel="stylesheet">
-<link href="https://fonts.googleapis.com/css2?family=Teko:wght@700&display=swap" rel="stylesheet">
-<link href="https://fonts.googleapis.com/css2?family=Rubik+Mono+One&display=swap" rel="stylesheet">
-<link href="https://fonts.googleapis.com/css2?family=Lobster&display=swap" rel="stylesheet">
-<link href="https://fonts.googleapis.com/css2?family=Righteous&display=swap" rel="stylesheet">
-<link href="https://fonts.googleapis.com/css2?family=Passion+One:wght@700;900&display=swap" rel="stylesheet">
-<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;700;900&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Anton&family=Oswald:wght@700&family=Alfa+Slab+One&family=Black+Ops+One&family=Permanent+Marker&family=Teko:wght@700&family=Rubik+Mono+One&family=Lobster&family=Righteous&family=Passion+One:wght@700;900&family=Montserrat:wght@400;500;600;700;800;900&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 
 <style>
-  :root { --primary: #2563eb; --primary-hover: #1d4ed8; --border: #cfd8e3; --bg: #eef2f7; }
+  :root {
+    --primary: #1f6a54;
+    --primary-hover: #185542;
+    --primary-soft: #e8f1ee;
+    --border: #d7d2c9;
+    --border-light: #e7e3dc;
+    --bg: #f3f0ea;
+    --surface: #fffdfb;
+    --surface-alt: #f8f6f2;
+    --ink: #1f2d2a;
+    --muted: #596462;
+    --danger: #b85c4f;
+    --danger-hover: #a44d41;
+    --radius: 10px;
+  }
   * { box-sizing: border-box; }
-  body { font-family: 'Montserrat', sans-serif; background: var(--bg); margin: 0; padding: 15px; display: flex; justify-content: center; }
+  body {
+    font-family: 'DM Sans', 'Montserrat', sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    margin: 0;
+    padding: 20px;
+    display: flex;
+    justify-content: center;
+    line-height: 1.45;
+    -webkit-font-smoothing: antialiased;
+  }
 
-  .app-container { display: flex; gap: 20px; max-width: 1400px; width: 100%; flex-direction: column; }
+  button,
+  a[href],
+  select,
+  input[type="file"],
+  label[for] { cursor: pointer; }
+  button:disabled,
+  input:disabled { cursor: not-allowed; }
+
+  :focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+  }
+
+  .app-container { display: flex; gap: 24px; max-width: 1440px; width: 100%; flex-direction: column; }
   @media (min-width: 1024px) {
     .app-container { flex-direction: row; align-items: flex-start; }
   }
 
-  .control-panel { background: #fff; padding: 20px; border-radius: 14px; box-shadow: 0 8px 30px rgba(0,0,0,.1); width: 100%; }
+  .control-panel {
+    background: var(--surface);
+    padding: 24px;
+    border-radius: 16px;
+    border: 1px solid var(--border-light);
+    box-shadow: 0 8px 24px rgba(31, 45, 42, 0.06);
+    width: 100%;
+  }
   @media (min-width: 1024px) {
-    .control-panel { flex: 1; min-width: 400px; max-width: 550px; max-height: 95vh; overflow-y: auto; padding: 25px; }
+    .control-panel { flex: 0 0 520px; max-width: 520px; max-height: calc(100vh - 40px); overflow-y: auto; padding: 28px; position: sticky; top: 20px; }
   }
 
-  .control-panel h2 { margin-top: 0; color: #1e3a5f; font-size: 20px; border-bottom: 2px solid #eee; padding-bottom: 10px; }
-  .control-group { margin-bottom: 12px; }
-  label { display: block; font-size: 13px; font-weight: 700; color: #444; margin: 6px 0 4px; }
-  input[type="text"], input[type="number"], select, textarea { width: 100%; padding: 10px; border: 1px solid var(--border); border-radius: 6px; font-size: 14px; font-family: inherit; }
-  .row { display: flex; gap: 10px; flex-wrap: wrap; }
+  .panel-header { margin-bottom: 22px; padding-bottom: 18px; border-bottom: 1px solid var(--border-light); }
+  .panel-kicker {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--primary);
+    margin-bottom: 8px;
+  }
+  .control-panel h2 { margin: 0; color: var(--ink); font-size: 24px; line-height: 1.2; letter-spacing: -0.01em; }
+  .panel-desc { margin: 8px 0 0; font-size: 13px; color: var(--muted); max-width: 38ch; }
+
+  .section-block { padding: 18px 0; border-bottom: 1px solid var(--border-light); }
+  .section-block:last-of-type { border-bottom: 0; padding-bottom: 0; }
+  .section-title {
+    margin: 0 0 14px;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--ink);
+    letter-spacing: 0.01em;
+  }
+  .section-note { margin: -6px 0 12px; font-size: 12px; color: var(--muted); }
+
+  .control-group { margin-bottom: 14px; }
+  .control-group:last-child { margin-bottom: 0; }
+  label { display: block; font-size: 12px; font-weight: 600; color: #3f4a47; margin: 0 0 6px; }
+  input[type="text"], input[type="number"], select, textarea {
+    width: 100%;
+    padding: 11px 12px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-size: 14px;
+    font-family: inherit;
+    color: var(--ink);
+    background: #fff;
+    transition: border-color .15s ease, box-shadow .15s ease;
+  }
+  input[type="text"]:hover, input[type="number"]:hover, select:hover, textarea:hover {
+    border-color: #b9b2a6;
+  }
+  input[type="text"]:focus, input[type="number"]:focus, select:focus, textarea:focus {
+    outline: none;
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(31, 106, 84, 0.1);
+  }
+  input::placeholder { color: #7a8481; }
+  .row { display: flex; gap: 12px; flex-wrap: wrap; }
   .row > div { flex: 1; min-width: 100px; }
 
-  button { margin-top: 10px; background: var(--primary); color: #fff; border: none; padding: 12px 18px; border-radius: 8px; font-size: 14px; font-weight: 700; cursor: pointer; width: 100%; transition: background .2s, opacity .2s; }
+  button {
+    margin-top: 10px;
+    background: var(--primary);
+    color: #fff;
+    border: 1px solid transparent;
+    padding: 12px 18px;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 700;
+    font-family: inherit;
+    width: 100%;
+    transition: background-color .15s ease, border-color .15s ease, color .15s ease, opacity .15s ease;
+    min-height: 44px;
+  }
   button:hover { background: var(--primary-hover); }
-  button:disabled { opacity: .5; cursor: not-allowed; }
+  button:active { background: #134235; }
+  button:disabled { opacity: .55; cursor: not-allowed; }
 
-  .btn-hapus { background: #ef4444; padding: 6px 10px; font-size: 12px; width: auto; margin: 0; }
-  .btn-hapus:hover { background: #dc2626; }
+  .btn-secondary {
+    background: var(--surface-alt);
+    color: var(--ink);
+    border-color: var(--border);
+  }
+  .btn-secondary:hover { background: #f0ede8; border-color: #b9b2a6; }
+  .btn-secondary:active { background: #eae6df; }
 
-  .btn-copy { background: #8b5cf6; margin-top: 15px; }
-  .btn-copy:hover { background: #7c3aed; }
-  .btn-paste { background: #10b981; }
-  .btn-paste:hover { background: #059669; }
-  .btn-reset { background: #f97316; margin-top: 5px; font-size: 12px; padding: 8px; }
-  .btn-reset:hover { background: #ea580c; }
+  .btn-add {
+    background: #eef6f3;
+    color: #1a5a48;
+    border-color: #c9ddd6;
+    margin-top: 12px;
+  }
+  .btn-add:hover { background: #e3f0eb; border-color: #9fc3b4; }
 
-  .toast { position: fixed; top: 20px; right: 20px; background: #10b981; color: white; padding: 15px 20px; border-radius: 8px; font-weight: bold; box-shadow: 0 4px 12px rgba(0,0,0,0.15); z-index: 9999; opacity: 0; transform: translateY(-20px); transition: all 0.3s ease; max-width: 90%; font-size: 14px; pointer-events: none; }
+  .btn-hapus {
+    background: #fff;
+    color: var(--danger);
+    border: 1px solid #eadad7;
+    padding: 8px 10px;
+    font-size: 12px;
+    width: auto;
+    margin: 0;
+    min-height: 36px;
+    min-width: 36px;
+  }
+  .btn-hapus:hover { background: #fbf1ef; border-color: #d8b9b4; }
+
+  .btn-copy { background: var(--primary-soft); color: #1a5a48; border: 1px solid #c9ddd6; margin-top: 8px; }
+  .btn-copy:hover { background: #dcebe6; }
+  .btn-reset {
+    background: transparent;
+    color: #7a5a55;
+    border: 1px solid #e6d8d5;
+    margin-top: 10px;
+    font-size: 13px;
+    padding: 10px;
+  }
+  .btn-reset:hover { background: #fbf4f3; color: var(--danger); border-color: #d8b9b4; }
+
+  .toast { position: fixed; top: 20px; right: 20px; background: #1f6a54; color: white; padding: 14px 18px; border-radius: 10px; font-weight: 600; box-shadow: 0 8px 20px rgba(31,45,42,0.18); z-index: 9999; opacity: 0; transform: translateY(-10px); transition: all 0.2s ease; max-width: min(360px, calc(100vw - 40px)); font-size: 14px; pointer-events: none; }
   .toast.show { opacity: 1; transform: translateY(0); }
-  .toast.error { background: #ef4444; }
+  .toast.error { background: #b85c4f; }
 
-  .produk-table-wrapper { margin-top: 15px; border: 1px solid #e5e7eb; border-radius: 8px; overflow-x: auto; -webkit-overflow-scrolling: touch; }
-  .produk-table { width: 100%; min-width: 500px; border-collapse: collapse; font-size: 12px; }
-  .produk-table th { background: #f3f4f6; padding: 8px 6px; text-align: left; font-weight: 700; color: #374151; border-bottom: 2px solid #e5e7eb; white-space: nowrap; }
-  .produk-table td { padding: 6px; border-bottom: 1px solid #e5e7eb; vertical-align: top; }
-  .produk-table input { padding: 8px; font-size: 12px; margin-bottom: 0; }
+  .produk-table-wrapper { margin-top: 10px; border: 1px solid var(--border-light); border-radius: 10px; overflow-x: auto; -webkit-overflow-scrolling: touch; background: #fff; }
+  .produk-table { width: 100%; min-width: 520px; border-collapse: collapse; font-size: 12px; }
+  .produk-table th { background: #f6f4f0; padding: 10px 8px; text-align: left; font-weight: 700; color: #4a5552; border-bottom: 1px solid var(--border-light); white-space: nowrap; font-size: 11px; letter-spacing: 0.02em; }
+  .produk-table td { padding: 8px; border-bottom: 1px solid #eceae5; vertical-align: middle; }
+  .produk-table tbody tr:last-child td { border-bottom: 0; }
+  .produk-table input { padding: 9px 10px; font-size: 12px; margin-bottom: 0; min-height: 38px; }
+
+  .file-input {
+    padding: 10px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    width: 100%;
+    background: #fff;
+    font-size: 13px;
+    color: var(--muted);
+  }
+  .file-input::file-selector-button {
+    font: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 8px 12px;
+    margin-right: 10px;
+    border: 1px solid #c9ddd6;
+    border-radius: 6px;
+    background: var(--primary-soft);
+    color: #1a5a48;
+    cursor: pointer;
+  }
+  .helper-text { display: block; color: var(--muted); font-size: 11px; margin-top: 6px; line-height: 1.5; }
+
+  .action-bar { padding-top: 20px; margin-top: 4px; }
+  .btn-download { padding: 14px 18px; font-size: 15px; }
 
   /* ===== PREVIEW AREA ===== */
   .preview-area {
-    background: #fff;
-    padding: 15px;
-    border-radius: 14px;
-    box-shadow: 0 8px 30px rgba(0,0,0,.1);
+    background: #ece9e2;
+    padding: 20px;
+    border-radius: 16px;
+    border: 1px solid #ddd8cf;
     width: 100%;
     display: flex;
     flex-direction: column;
     align-items: center;
+    min-width: 0;
   }
   @media (min-width: 1024px) {
-    .preview-area { flex: 2; min-width: 400px; max-height: 95vh; overflow: auto; padding: 20px; }
+    .preview-area { flex: 1; min-width: 0; max-height: calc(100vh - 40px); overflow: auto; padding: 24px; }
   }
 
-  .page-nav { display: flex; justify-content: center; align-items: center; gap: 12px; margin-bottom: 15px; width: 100%; flex-wrap: wrap; }
-  .page-nav button { width: auto; margin: 0; padding: 8px 15px; font-size: 13px; }
-  .page-info { font-weight: bold; font-size: 14px; color: #1e3a5f; white-space: nowrap; }
+  .preview-header {
+    width: 100%;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 18px;
+    flex-wrap: wrap;
+  }
+  .preview-title { font-weight: 700; color: var(--ink); margin: 0; font-size: 18px; letter-spacing: -0.01em; }
+  .preview-subtitle { margin: 4px 0 0; font-size: 13px; color: var(--muted); }
 
-  .preview-title { font-weight: 700; color: #666; margin-bottom: 10px; font-size: 14px; }
+  .page-nav { display: flex; justify-content: center; align-items: center; gap: 10px; margin: 0; flex-wrap: wrap; }
+  .page-nav button { width: auto; margin: 0; padding: 9px 14px; font-size: 13px; min-height: 40px; }
+  .page-info {
+    font-weight: 600;
+    font-size: 13px;
+    color: var(--ink);
+    white-space: nowrap;
+    padding: 8px 12px;
+    background: rgba(255,253,251,0.8);
+    border: 1px solid #d8d3ca;
+    border-radius: 8px;
+    min-width: 140px;
+    text-align: center;
+  }
 
   .pdf-wrapper-mobile {
     width: 100%;
@@ -92,7 +264,8 @@
     justify-content: center;
     align-items: flex-start;
     overflow: hidden;
-    padding-bottom: 8px;
+    padding: 8px 0 12px;
+    min-height: 200px;
   }
 
   #pagesContainer {
@@ -111,7 +284,7 @@
     transform-origin: top left;
     flex-shrink: 0;
     display: none;
-    border-radius: 6px;
+    border-radius: 2px;
   }
   .pdf-page.active { display: grid; }
 
@@ -119,36 +292,93 @@
     position: relative;
     overflow: hidden;
     flex-shrink: 0;
-    border-radius: 8px;
-    box-shadow: 0 8px 28px rgba(0,0,0,.18);
+    border-radius: 4px;
+    box-shadow: 0 10px 30px rgba(31, 45, 42, 0.16);
     transition: width .2s ease, height .2s ease;
     display: none;
+    background: #fff;
   }
   .pdf-scale-wrap.active-wrap { display: block; }
 
-  .promo-card { border: 2px solid #000; display: flex; flex-direction: column; align-items: center; justify-content: space-between; padding: 2mm; text-align: center; box-sizing: border-box; overflow: hidden; border-radius: 4mm; }
-  .card-header { width: 100%; border-bottom: 2px solid #000; padding-bottom: 1mm; margin-bottom: 1mm; }
-  .promo-title { font-style: italic; line-height: 1; letter-spacing: 1px; font-weight: 900; }
-  .promo-subtitle { font-style: italic; font-weight: 700; font-family: 'Montserrat', sans-serif; }
-  .product-name { line-height: 1; margin-top: 1mm; font-weight: 900; }
-  .product-variant { font-weight: 600; text-transform: uppercase; line-height: 1.1; margin: 1mm 0; font-family: 'Montserrat', sans-serif; }
+  .promo-card {
+    border: 2px solid #111;
+    border-radius: 0;
+    background: #fff;
+    color: #111;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    padding: 3mm;
+    text-align: center;
+    box-sizing: border-box;
+    overflow: hidden;
+  }
 
-  .price-container { display: flex; align-items: baseline; justify-content: center; width: 100%; margin: 0; position: relative; flex-wrap: wrap; }
-  .currency { margin-right: 1mm; font-weight: 900; }
-  .price-promo { line-height: 0.8; font-weight: 900; }
-  .price-normal-strike { text-decoration: line-through; text-decoration-thickness: 3px; color: #333; font-weight: 900; line-height: 1; display: block; margin-bottom: 1mm; }
-  .price-normal-text { font-weight: 900; line-height: 1; display: block; margin-bottom: 1mm; } /* teks biasa tanpa coret */
-  .price-note { font-family: 'Montserrat', sans-serif; font-weight: 900; font-style: italic; margin-left: 1.5mm; display: inline-block; line-height: 1; position: relative; bottom: 2px; }
+  .card-header {
+    width: 100%;
+    border-bottom: 3px solid #111;
+    padding-bottom: 1.5mm;
+    margin-bottom: 2mm;
+    overflow-wrap: anywhere;
+  }
+  .promo-title { line-height: 1; font-weight: 900; color: #111; }
+  .promo-subtitle { font-weight: 600; line-height: 1.2; margin-top: 1mm; color: #333; font-family: 'Montserrat', sans-serif; }
 
-  .card-footer { width: 100%; font-weight: 700; margin-top: auto; font-family: 'Montserrat', sans-serif; }
-  .terms { text-transform: uppercase; margin-bottom: 1mm; }
-  .period { border-top: 1px solid #000; padding-top: 1mm; }
+  .card-main {
+    flex: 1;
+    min-height: 0;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+  .product-name { line-height: 1.05; font-weight: 900; overflow-wrap: anywhere; }
+  .product-variant {
+    font-weight: 700;
+    text-transform: uppercase;
+    line-height: 1.15;
+    margin-top: 1.5mm;
+    color: #333;
+    font-family: 'Montserrat', sans-serif;
+    overflow-wrap: anywhere;
+  }
+
+  .price-block {
+    width: 100%;
+    margin-top: 2.5mm;
+    padding: 1.5mm 0;
+    border-top: 2px solid #111;
+    border-bottom: 2px solid #111;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+  .price-container { display: flex; align-items: baseline; justify-content: center; width: 100%; margin: 0; flex-wrap: wrap; }
+  .currency { margin-right: 1mm; font-weight: 900; color: #111; }
+  .price-promo { line-height: 0.9; font-weight: 900; color: #111; max-width: 100%; overflow-wrap: anywhere; }
+  .price-normal-strike { text-decoration: line-through; text-decoration-thickness: 3px; color: #444; font-weight: 800; line-height: 1.1; display: block; margin-bottom: 1mm; max-width: 100%; overflow-wrap: anywhere; }
+  .price-normal-text { color: #333; font-weight: 800; line-height: 1.1; display: block; margin-bottom: 1mm; max-width: 100%; overflow-wrap: anywhere; } /* teks biasa tanpa coret */
+  .price-note { font-family: 'Montserrat', sans-serif; font-weight: 800; margin-left: 1.5mm; display: inline-block; line-height: 1; color: #111; }
+
+  .card-footer {
+    width: 100%;
+    font-weight: 700;
+    margin-top: 2mm;
+    padding-top: 1.5mm;
+    border-top: 1px solid #9a9a9a;
+    font-family: 'Montserrat', sans-serif;
+    overflow-wrap: anywhere;
+  }
+  .terms { text-transform: uppercase; color: #333; margin-bottom: 0.5mm; }
+  .period { font-weight: 800; color: #111; }
 
   /* ===== LOADING OVERLAY UNTUK AI GAMBAR ===== */
   .ai-loading-overlay {
     position: fixed;
     inset: 0;
-    background: rgba(15, 23, 42, 0.55);
+    background: rgba(31, 45, 42, 0.45);
     display: none;
     align-items: center;
     justify-content: center;
@@ -158,37 +388,38 @@
   .ai-loading-overlay.show { display: flex; }
 
   .ai-loading-box {
-    background: #fff;
+    background: var(--surface);
     border-radius: 14px;
-    padding: 24px 28px;
+    padding: 28px 28px 24px;
     max-width: 340px;
     width: 100%;
     text-align: center;
-    box-shadow: 0 20px 50px rgba(0,0,0,.3);
+    box-shadow: 0 20px 50px rgba(0,0,0,.2);
+    border: 1px solid var(--border-light);
   }
   .ai-loading-spinner {
-    width: 44px;
-    height: 44px;
+    width: 42px;
+    height: 42px;
     margin: 0 auto 14px;
-    border: 4px solid #e5e7eb;
-    border-top-color: #8b5cf6;
+    border: 3px solid #e5e1da;
+    border-top-color: var(--primary);
     border-radius: 50%;
-    animation: spin 1s linear infinite;
+    animation: spin 0.9s linear infinite;
   }
   @keyframes spin { to { transform: rotate(360deg); } }
-  .ai-loading-title { font-weight: 900; color: #1e3a5f; font-size: 15px; margin-bottom: 6px; }
-  .ai-loading-step { color: #666; font-size: 13px; font-weight: 600; }
+  .ai-loading-title { font-weight: 700; color: var(--ink); font-size: 16px; margin-bottom: 6px; }
+  .ai-loading-step { color: var(--muted); font-size: 13px; }
 </style>
 </head>
 <body>
 
-<div id="toast" class="toast"></div>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
 
 <!-- Overlay loading AI gambar -->
 <div id="aiLoadingOverlay" class="ai-loading-overlay">
-  <div class="ai-loading-box">
-    <div class="ai-loading-spinner"></div>
-    <div class="ai-loading-title">Memproses Gambar Brosur</div>
+  <div class="ai-loading-box" role="status" aria-live="polite">
+    <div class="ai-loading-spinner" aria-hidden="true"></div>
+    <div class="ai-loading-title">Memproses gambar brosur</div>
     <div class="ai-loading-step" id="aiLoadingStep">Mengunggah gambar...</div>
   </div>
 </div>
@@ -196,153 +427,172 @@
 <div class="app-container">
 
   <div class="control-panel">
-    <h2>🛠️ Pengaturan</h2>
+    <header class="panel-header">
+      <p class="panel-kicker">Alat cetak promo</p>
+      <h2>Pengaturan template</h2>
+      <p class="panel-desc">Atur layout, isi promo, lalu cek hasilnya sebelum diunduh sebagai PDF.</p>
+    </header>
 
-    <div class="control-group row">
-      <div>
-        <label for="ukuranKertas">Kertas</label>
-        <select id="ukuranKertas" onchange="resetPageAndUpdate()">
-          <option value="A4">A4</option>
-          <option value="F4">F4 / Folio</option>
-          <option value="A5">A5</option>
+    <section class="section-block" aria-labelledby="sec-layout">
+      <h3 class="section-title" id="sec-layout">Layout halaman</h3>
+      <div class="control-group row">
+        <div>
+          <label for="ukuranKertas">Kertas</label>
+          <select id="ukuranKertas" onchange="resetPageAndUpdate()">
+            <option value="A4">A4</option>
+            <option value="F4">F4 / Folio</option>
+            <option value="A5">A5</option>
+          </select>
+        </div>
+        <div>
+          <label for="gridKolom">Kolom</label>
+          <select id="gridKolom" onchange="resetPageAndUpdate()">
+            <option value="2" selected>2</option>
+            <option value="3">3</option>
+            <option value="4">4</option>
+          </select>
+        </div>
+        <div>
+          <label for="gridBaris">Baris</label>
+          <select id="gridBaris" onchange="resetPageAndUpdate()">
+            <option value="2">2</option>
+            <option value="3" selected>3</option>
+            <option value="4">4</option>
+            <option value="5">5</option>
+            <option value="6">6</option>
+          </select>
+        </div>
+      </div>
+    </section>
+
+    <section class="section-block" aria-labelledby="sec-gaya">
+      <h3 class="section-title" id="sec-gaya">Gaya teks</h3>
+      <div class="control-group row">
+        <div>
+          <label for="fontFamily">Jenis font</label>
+          <select id="fontFamily" onchange="updatePreviewDebounced()">
+            <option value="Bebas Neue" selected>Bebas Neue</option>
+            <option value="Impact">Impact</option>
+            <option value="Oswald">Oswald</option>
+            <option value="Anton">Anton</option>
+            <option value="Teko">Teko</option>
+            <option value="Alfa Slab One">Alfa Slab</option>
+            <option value="Black Ops One">Black Ops</option>
+            <option value="Rubik Mono One">Rubik Mono</option>
+            <option value="Passion One">Passion One</option>
+            <option value="Righteous">Righteous</option>
+            <option value="Permanent Marker">Permanent Marker</option>
+            <option value="Lobster">Lobster</option>
+            <option value="Montserrat">Montserrat</option>
+          </select>
+        </div>
+        <div>
+          <label for="skalaTeks">Skala teks</label>
+          <select id="skalaTeks" onchange="updatePreviewDebounced()">
+            <option value="1">Normal</option>
+            <option value="1.25" selected>Besar</option>
+            <option value="1.5">Sangat besar</option>
+            <option value="1.75">Ekstra besar</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="control-group">
+        <label for="jarakKotak">Jarak antar kotak</label>
+        <select id="jarakKotak" onchange="updatePreviewDebounced()">
+          <option value="0">Rapat (0 mm)</option>
+          <option value="2">Sedang (2 mm)</option>
+          <option value="4" selected>Longgar (4 mm)</option>
+          <option value="6">Sangat longgar (6 mm)</option>
+          <option value="8">Ekstra longgar (8 mm)</option>
         </select>
       </div>
-      <div>
-        <label for="gridKolom">Kolom</label>
-        <select id="gridKolom" onchange="resetPageAndUpdate()">
-          <option value="2" selected>2</option>
-          <option value="3">3</option>
-          <option value="4">4</option>
-        </select>
+    </section>
+
+    <section class="section-block" aria-labelledby="sec-header">
+      <h3 class="section-title" id="sec-header">Header promo</h3>
+      <p class="section-note">Teks ini muncul di setiap kotak promo.</p>
+
+      <div class="control-group">
+        <label for="namaPromo">Nama promo</label>
+        <input type="text" id="namaPromo" value="" placeholder="Contoh: Promo Hemat Akhir Pekan" oninput="updatePreviewDebounced()">
       </div>
-      <div>
-        <label for="gridBaris">Baris</label>
-        <select id="gridBaris" onchange="resetPageAndUpdate()">
-          <option value="2">2</option>
-          <option value="3" selected>3</option>
-          <option value="4">4</option>
-          <option value="5">5</option>
-          <option value="6">6</option>
-        </select>
+      <div class="control-group">
+        <label for="subPromo">Sub promo</label>
+        <input type="text" id="subPromo" value="" placeholder="Contoh: Harga spesial untuk belanja hari ini" oninput="updatePreviewDebounced()">
       </div>
-    </div>
-
-    <div class="control-group row">
-      <div>
-        <label for="fontFamily">Jenis Font</label>
-        <select id="fontFamily" onchange="updatePreviewDebounced()">
-          <option value="Bebas Neue" selected>Bebas Neue</option>
-          <option value="Impact">Impact (Original)</option>
-          <option value="Oswald">Oswald (Original)</option>
-          <option value="Anton">Anton</option>
-          <option value="Teko">Teko</option>
-          <option value="Alfa Slab One">Alfa Slab</option>
-          <option value="Black Ops One">Black Ops</option>
-          <option value="Rubik Mono One">Rubik Mono</option>
-          <option value="Passion One">Passion One</option>
-          <option value="Righteous">Righteous</option>
-          <option value="Permanent Marker">Permanent Marker</option>
-          <option value="Lobster">Lobster</option>
-          <option value="Montserrat">Montserrat</option>
-        </select>
+      <div class="control-group">
+        <label for="syarat">Syarat dan ketentuan</label>
+        <input type="text" id="syarat" value="" placeholder="Contoh: Belanja minimal Rp 20.000" oninput="updatePreviewDebounced()">
       </div>
-      <div>
-        <label for="skalaTeks">Skala Teks</label>
-        <select id="skalaTeks" onchange="updatePreviewDebounced()">
-          <option value="1">Normal</option>
-          <option value="1.25" selected>Besar</option>
-          <option value="1.5">Sangat Besar</option>
-          <option value="1.75">Ekstra Besar</option>
-        </select>
+      <div class="control-group">
+        <label for="periode">Periode</label>
+        <input type="text" id="periode" value="" placeholder="Contoh: 1 - 15 Desember 2026" oninput="updatePreviewDebounced()">
       </div>
+    </section>
+
+    <section class="section-block" aria-labelledby="sec-produk">
+      <h3 class="section-title" id="sec-produk">Daftar produk</h3>
+      <p class="section-note">Setiap baris menjadi satu kotak pada preview dan PDF.</p>
+
+      <div class="produk-table-wrapper">
+        <table class="produk-table" id="tabelProduk">
+          <thead>
+            <tr>
+              <th style="width: 25%;">Produk</th>
+              <th style="width: 30%;">Varian</th>
+              <th style="width: 15%;">H. normal</th>
+              <th style="width: 15%;">H. promo</th>
+              <th style="width: 15%;">Satuan</th>
+              <th style="width: 8%;">Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="tbodyProduk"></tbody>
+        </table>
+      </div>
+      <button type="button" onclick="tambahProduk()" class="btn-add">Tambah produk</button>
+    </section>
+
+    <section class="section-block" aria-labelledby="sec-ai">
+      <h3 class="section-title" id="sec-ai">Isi form dari gambar brosur</h3>
+      <p class="section-note">Upload foto brosur untuk mengisi data secara otomatis. Hasilnya bisa kamu periksa dan edit.</p>
+
+      <label for="aiImageInput">Pilih gambar brosur</label>
+      <input type="file" id="aiImageInput" class="file-input" accept="image/jpeg,image/png,image/webp"
+             onchange="extractFromImage(this.files[0], this)">
+      <span class="helper-text">Format: JPG, PNG, atau WEBP. Maksimal 7 MB.</span>
+    </section>
+
+    <section class="section-block" aria-labelledby="sec-backup">
+      <h3 class="section-title" id="sec-backup">Backup dan pulihkan</h3>
+      <p class="section-note">Simpan data ke file teks agar bisa dilanjutkan nanti.</p>
+
+      <button type="button" onclick="downloadBackupFile()" class="btn-copy">Download file backup (.txt)</button>
+
+      <label for="backupFileInput" style="margin-top: 14px;">Pulihkan dari file backup</label>
+      <input type="file" id="backupFileInput" class="file-input" accept=".txt,text/plain"
+             onchange="restoreFromFile(this.files[0], this)">
+      <span class="helper-text">Pilih file backup (.txt) untuk memulihkan data.</span>
+    </section>
+
+    <div class="action-bar">
+      <button type="button" onclick="generatePDF()" id="btnDownload" class="btn-download">Download PDF</button>
+      <button type="button" onclick="resetData()" class="btn-reset">Kosongkan semua data</button>
     </div>
-
-    <div class="control-group">
-      <label for="jarakKotak">Jarak Antar Kotak (Spasi)</label>
-      <select id="jarakKotak" onchange="updatePreviewDebounced()">
-        <option value="0">Rapat (0 mm)</option>
-        <option value="2">Sedang (2 mm)</option>
-        <option value="4" selected>Longgar (4 mm)</option>
-        <option value="6">Sangat Longgar (6 mm)</option>
-        <option value="8">Ekstra Longgar (8 mm)</option>
-      </select>
-    </div>
-
-    <hr style="border: 1px solid #eee; margin: 15px 0;">
-    <h3 style="margin: 10px 0; font-size: 15px; color: #1e3a5f;">Header Promo (Global)</h3>
-
-    <div class="control-group">
-      <label for="namaPromo">Nama Promo</label>
-      <input type="text" id="namaPromo" value="" placeholder="Contoh: PROMO SUUEGEER!" oninput="updatePreviewDebounced()">
-    </div>
-    <div class="control-group">
-      <label for="subPromo">Sub Promo</label>
-      <input type="text" id="subPromo" value="" placeholder="Contoh: Hemat Bangeett...! Guuy's" oninput="updatePreviewDebounced()">
-    </div>
-    <div class="control-group">
-      <label for="syarat">Syarat & Ketentuan</label>
-      <input type="text" id="syarat" value="" placeholder="Contoh: BELANJA MINIMAL SENILAI RP 20RIBU BISA TEBUS*" oninput="updatePreviewDebounced()">
-    </div>
-    <div class="control-group">
-      <label for="periode">Periode</label>
-      <input type="text" id="periode" value="" placeholder="Contoh: 01 - 15 Desember 2026" oninput="updatePreviewDebounced()">
-    </div>
-
-    <hr style="border: 1px solid #eee; margin: 15px 0;">
-    <h3 style="margin: 10px 0; font-size: 15px; color: #1e3a5f;">Daftar Produk (Per Kotak)</h3>
-
-    <div class="produk-table-wrapper">
-      <table class="produk-table" id="tabelProduk">
-        <thead>
-          <tr>
-            <th style="width: 25%;">Produk</th>
-            <th style="width: 30%;">Varian</th>
-            <th style="width: 15%;">H. Normal</th>
-            <th style="width: 15%;">H. Promo</th>
-            <th style="width: 15%;">Satuan</th>
-            <th style="width: 8%;"></th>
-          </tr>
-        </thead>
-        <tbody id="tbodyProduk"></tbody>
-      </table>
-    </div>
-    <button onclick="tambahProduk()" style="background: #10b981; margin-top: 10px;">+ Tambah Produk</button>
-
-    <!-- ===== AI UPLOAD GAMBAR ===== -->
-    <div style="margin-top: 20px; border-top: 2px dashed #ccc; padding-top: 15px;">
-      <h3 style="margin: 0 0 10px 0; font-size: 15px; color: #1e3a5f;">🤖 AI Bantu Isi Form</h3>
-
-      <label for="aiImageInput">Upload gambar brosur:</label>
-      <input type="file" id="aiImageInput" accept="image/jpeg,image/png,image/webp"
-             onchange="extractFromImage(this.files[0], this)"
-             style="padding: 8px; border: 1px solid #cfd8e3; border-radius: 6px; width: 100%;">
-      <small style="color: #666; font-size: 11px;">Format: JPG/PNG/WEBP, maks 7MB</small>
-    </div>
-
-    <!-- ===== BACKUP & RESTORE VIA FILE ===== -->
-    <div style="margin-top: 20px; border-top: 2px dashed #ccc; padding-top: 15px;">
-      <h3 style="margin: 0 0 10px 0; font-size: 14px; color: #1e3a5f;">Backup & Pulihkan Project</h3>
-
-      <button onclick="downloadBackupFile()" class="btn-copy">💾 Download File Backup (.txt)</button>
-
-      <label for="backupFileInput" style="margin-top: 15px;">Pulihkan dari File Backup:</label>
-      <input type="file" id="backupFileInput" accept=".txt,text/plain"
-             onchange="restoreFromFile(this.files[0], this)"
-             style="padding: 8px; border: 1px solid #cfd8e3; border-radius: 6px; width: 100%;">
-      <small style="color: #666; font-size: 11px;">Pilih file backup (.txt) untuk memulihkan data</small>
-    </div>
-
-    <button onclick="generatePDF()" id="btnDownload" style="margin-top: 20px; padding: 14px; font-size: 16px;">🖨️ Download PDF</button>
-    <button onclick="resetData()" class="btn-reset">🗑️ Reset Semua Data (Mulai dari 0)</button>
   </div>
 
   <div class="preview-area">
-    <div class="preview-title">Preview Template</div>
+    <div class="preview-header">
+      <div>
+        <p class="preview-title">Preview template</p>
+        <p class="preview-subtitle">Tampilan ini mengikuti ukuran kertas yang dipilih.</p>
+      </div>
 
-    <div class="page-nav" id="pageNav" style="display: none;">
-      <button onclick="prevPage()" id="btnPrev">⬅️ Sebelumnya</button>
-      <span class="page-info" id="pageInfo">Halaman 1 dari 1</span>
-      <button onclick="nextPage()" id="btnNext">Berikutnya ➡️</button>
+      <div class="page-nav" id="pageNav" style="display: none;">
+        <button type="button" onclick="prevPage()" id="btnPrev" class="btn-secondary">Sebelumnya</button>
+        <span class="page-info" id="pageInfo">Halaman 1 dari 1</span>
+        <button type="button" onclick="nextPage()" id="btnNext" class="btn-secondary">Berikutnya</button>
+      </div>
     </div>
 
     <div class="pdf-wrapper-mobile" id="pdfWrapper">
@@ -493,7 +743,7 @@
     document.body.removeChild(a);
     URL.revokeObjectURL(url);
 
-    showToast("✅ File backup berhasil didownload!");
+    showToast("File backup berhasil didownload.");
   }
 
   function restoreFromFile(file, inputEl) {
@@ -503,7 +753,7 @@
     reader.onload = (e) => {
       const code = String(e.target.result || '').trim();
       if (!code) {
-        showToast("❌ File backup kosong!", true);
+        showToast("File backup kosong.", true);
         if (inputEl) inputEl.value = '';
         return;
       }
@@ -553,9 +803,9 @@
         products = newProducts;
         renderTable();
         resetPageAndUpdate();
-        showToast("✅ Data berhasil dipulihkan dari file!");
+        showToast("Data berhasil dipulihkan dari file.");
       } catch (err) {
-        showToast("❌ File backup tidak valid!", true);
+        showToast("File backup tidak valid.", true);
         console.error(err);
       } finally {
         if (inputEl) inputEl.value = '';
@@ -563,7 +813,7 @@
     };
 
     reader.onerror = () => {
-      showToast("❌ Gagal membaca file!", true);
+      showToast("Gagal membaca file.", true);
       if (inputEl) inputEl.value = '';
     };
 
@@ -586,7 +836,7 @@
 
     renderTable();
     resetPageAndUpdate();
-    showToast("🗑️ Data berhasil dikosongkan!");
+    showToast("Data berhasil dikosongkan.");
   }
 
   function renderTable() {
@@ -599,26 +849,32 @@
       const tdNama = document.createElement('td');
       const inputNama = document.createElement('input');
       inputNama.type = 'text'; inputNama.value = p.nama;
+      inputNama.placeholder = 'Nama produk';
+      inputNama.setAttribute('aria-label', 'Nama produk baris ' + (index + 1));
       inputNama.oninput = (e) => { products[index].nama = e.target.value; updatePreviewDebounced(); };
       tdNama.appendChild(inputNama); tr.appendChild(tdNama);
 
       const tdVarian = document.createElement('td');
       const inputVarian = document.createElement('input');
       inputVarian.type = 'text'; inputVarian.value = p.varian;
+      inputVarian.placeholder = 'Varian';
+      inputVarian.setAttribute('aria-label', 'Varian produk baris ' + (index + 1));
       inputVarian.oninput = (e) => { products[index].varian = e.target.value; updatePreviewDebounced(); };
       tdVarian.appendChild(inputVarian); tr.appendChild(tdVarian);
 
       const tdHNormal = document.createElement('td');
       const inputHNormal = document.createElement('input');
       inputHNormal.type = 'text'; inputHNormal.value = p.hNormal;
-      inputHNormal.placeholder = '10800 atau 10.800';
+      inputHNormal.placeholder = '10.800';
+      inputHNormal.setAttribute('aria-label', 'Harga normal baris ' + (index + 1));
       inputHNormal.oninput = (e) => { products[index].hNormal = e.target.value; updatePreviewDebounced(); };
       tdHNormal.appendChild(inputHNormal); tr.appendChild(tdHNormal);
 
       const tdHPromo = document.createElement('td');
       const inputHPromo = document.createElement('input');
       inputHPromo.type = 'text'; inputHPromo.value = p.hPromo;
-      inputHPromo.placeholder = '9700 atau Rp 9.700';
+      inputHPromo.placeholder = '9.700';
+      inputHPromo.setAttribute('aria-label', 'Harga promo baris ' + (index + 1));
       inputHPromo.oninput = (e) => { products[index].hPromo = e.target.value; updatePreviewDebounced(); };
       tdHPromo.appendChild(inputHPromo); tr.appendChild(tdHPromo);
 
@@ -626,13 +882,16 @@
       const inputSatuan = document.createElement('input');
       inputSatuan.type = 'text'; inputSatuan.value = p.satuan;
       inputSatuan.placeholder = '/Pcs';
+      inputSatuan.setAttribute('aria-label', 'Satuan baris ' + (index + 1));
       inputSatuan.oninput = (e) => { products[index].satuan = e.target.value; updatePreviewDebounced(); };
       tdSatuan.appendChild(inputSatuan); tr.appendChild(tdSatuan);
 
       const tdHapus = document.createElement('td');
       const btnHapus = document.createElement('button');
+      btnHapus.type = 'button';
       btnHapus.className = 'btn-hapus';
-      btnHapus.textContent = 'X';
+      btnHapus.textContent = 'Hapus';
+      btnHapus.setAttribute('aria-label', 'Hapus produk baris ' + (index + 1));
       btnHapus.onclick = () => hapusProduk(index);
       tdHapus.appendChild(btnHapus); tr.appendChild(tdHapus);
 
@@ -648,7 +907,7 @@
 
   function hapusProduk(index) {
     if (products.length <= 1) {
-      showToast("⚠️ Minimal harus ada 1 produk!", true);
+      showToast("Minimal harus ada 1 produk.", true);
       return;
     }
     products.splice(index, 1);
@@ -694,7 +953,7 @@
     const skalaTeks = parseFloat(document.getElementById('skalaTeks').value);
 
     let fontBase = ((paper.w / cols) / 13) * skalaTeks;
-    if (gap > 0) fontBase *= 0.95;
+    if (gap > 0) fontBase *= 0.9;
 
     totalPages = Math.ceil(products.length / slotsPerPage);
     if (totalPages === 0) totalPages = 1;
@@ -783,17 +1042,20 @@
               <div class="promo-title" style="font-family: '${fontFamily}', sans-serif; font-size:${fontBase*2.7}pt">${namaPromo}</div>
               <div class="promo-subtitle" style="font-size:${fontBase*1}pt">${subPromo}</div>
             </div>
-            <div class="product-name" style="font-family: '${fontFamily}', sans-serif; font-size:${fontBase*2.4}pt">${prodData.nama}</div>
-            <div class="product-variant" style="font-size:${fontBase*1.1}pt">${prodData.varian}</div>
 
-            <div style="width: 100%; display: flex; flex-direction: column; justify-content: center; align-items: center; margin-top: auto; margin-bottom: 1mm;">
-              ${hargaCoretHTML}
-              ${hargaPromoHTML}
+            <div class="card-main">
+              <div class="product-name" style="font-family: '${fontFamily}', sans-serif; font-size:${fontBase*2.4}pt">${prodData.nama}</div>
+              <div class="product-variant" style="font-size:${fontBase*1.1}pt">${prodData.varian}</div>
+
+              <div class="price-block">
+                ${hargaCoretHTML}
+                ${hargaPromoHTML}
+              </div>
             </div>
 
             <div class="card-footer">
               <div class="terms" style="font-size:${fontBase*0.7}pt">${syarat}</div>
-              <div class="period" style="font-size:${fontBase*0.7}pt">PERIODE : ${periode}</div>
+              <div class="period" style="font-size:${fontBase*0.7}pt">Periode: ${periode}</div>
             </div>
           </div>
         `;
@@ -835,7 +1097,7 @@
     if (isExtracting) return;
 
     if (file.size > 7 * 1024 * 1024) {
-      showToast("⚠️ Gambar maksimal 7MB!", true);
+      showToast("Gambar maksimal 7 MB.", true);
       if (inputEl) inputEl.value = '';
       return;
     }
@@ -872,11 +1134,11 @@
       }
 
       applyAIResultToForm(data);
-      showToast("✅ Gambar berhasil diekstrak!");
+      showToast("Gambar berhasil diekstrak.");
 
     } catch (err) {
       console.error(err);
-      showToast("❌ " + (err.message || "Gagal memproses gambar!"), true);
+      showToast((err.message || "Gagal memproses gambar."), true);
     } finally {
       isExtracting = false;
       hideAiLoading();
@@ -921,14 +1183,14 @@
 
     try {
       await document.fonts.ready;
-      showToast("⏳ Sedang memproses PDF...");
+      showToast("Sedang memproses PDF...");
 
       const pdf = new jsPDF('p', 'mm', [paper.w, paper.h]);
       const allWraps = document.querySelectorAll('#pagesContainer .pdf-scale-wrap');
       const pageElements = document.querySelectorAll('#pagesContainer .pdf-page');
 
       if (pageElements.length === 0) {
-        showToast("⚠️ Tidak ada halaman untuk di-download!", true);
+        showToast("Tidak ada halaman untuk di-download.", true);
         return;
       }
 
@@ -990,11 +1252,11 @@
       applyPreviewScale();
 
       pdf.save(`Template_Promo_${paperType}.pdf`);
-      showToast("✅ PDF berhasil didownload!");
+      showToast("PDF berhasil didownload.");
 
     } catch (error) {
       console.error("Gagal membuat PDF: ", error);
-      showToast("❌ Gagal membuat PDF!", true);
+      showToast("Gagal membuat PDF.", true);
     } finally {
       isGenerating = false;
       btnDownload.disabled = false;
