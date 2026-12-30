@@ -277,6 +277,7 @@
   }
 
   .pdf-page {
+    --fb: 9pt;
     background: white;
     padding: 0;
     box-sizing: border-box;
@@ -308,7 +309,7 @@
     display: flex;
     flex-direction: column;
     align-items: stretch;
-    padding: 3mm;
+    padding: calc(var(--fb) * 0.94);
     text-align: center;
     box-sizing: border-box;
     overflow: hidden;
@@ -316,16 +317,17 @@
 
   .card-header {
     width: 100%;
+    flex-shrink: 0;
     border-bottom: 3px solid #111;
-    padding-bottom: 1.5mm;
-    margin-bottom: 2mm;
+    padding-bottom: calc(var(--fb) * 0.47);
+    margin-bottom: calc(var(--fb) * 0.62);
     overflow-wrap: anywhere;
   }
-  .promo-title { line-height: 1; font-weight: 900; color: #111; }
-  .promo-subtitle { font-weight: 600; line-height: 1.2; margin-top: 1mm; color: #333; font-family: 'Montserrat', sans-serif; }
+  .promo-title { font-size: calc(var(--fb) * 2.7); line-height: 1; font-weight: 900; color: #111; }
+  .promo-subtitle { font-size: calc(var(--fb) * 1); font-weight: 600; line-height: 1.2; margin-top: calc(var(--fb) * 0.31); color: #333; font-family: 'Montserrat', sans-serif; }
 
   .card-main {
-    flex: 1;
+    flex: 1 0 auto;
     min-height: 0;
     width: 100%;
     display: flex;
@@ -333,12 +335,13 @@
     align-items: center;
     justify-content: center;
   }
-  .product-name { line-height: 1.05; font-weight: 900; overflow-wrap: anywhere; }
+  .product-name { font-size: calc(var(--fb) * 2.4); line-height: 1.05; font-weight: 900; overflow-wrap: anywhere; }
   .product-variant {
+    font-size: calc(var(--fb) * 1.1);
     font-weight: 700;
     text-transform: uppercase;
     line-height: 1.15;
-    margin-top: 1.5mm;
+    margin-top: calc(var(--fb) * 0.47);
     color: #333;
     font-family: 'Montserrat', sans-serif;
     overflow-wrap: anywhere;
@@ -346,8 +349,8 @@
 
   .price-block {
     width: 100%;
-    margin-top: 2.5mm;
-    padding: 1.5mm 0;
+    margin-top: calc(var(--fb) * 0.78);
+    padding: calc(var(--fb) * 0.47) 0;
     border-top: 2px solid #111;
     border-bottom: 2px solid #111;
     display: flex;
@@ -356,23 +359,24 @@
     justify-content: center;
   }
   .price-container { display: flex; align-items: baseline; justify-content: center; width: 100%; margin: 0; flex-wrap: wrap; }
-  .currency { margin-right: 1mm; font-weight: 900; color: #111; }
-  .price-promo { line-height: 0.9; font-weight: 900; color: #111; max-width: 100%; overflow-wrap: anywhere; }
-  .price-normal-strike { text-decoration: line-through; text-decoration-thickness: 3px; color: #444; font-weight: 800; line-height: 1.1; display: block; margin-bottom: 1mm; max-width: 100%; overflow-wrap: anywhere; }
-  .price-normal-text { color: #333; font-weight: 800; line-height: 1.1; display: block; margin-bottom: 1mm; max-width: 100%; overflow-wrap: anywhere; }
-  .price-note { font-family: 'Montserrat', sans-serif; font-weight: 800; margin-left: 1.5mm; display: inline-block; line-height: 1; color: #111; }
+  .currency { font-size: calc(var(--fb) * 2); margin-right: calc(var(--fb) * 0.31); font-weight: 900; color: #111; }
+  .price-promo { font-size: calc(var(--fb) * 6); line-height: 0.9; font-weight: 900; color: #111; max-width: 100%; overflow-wrap: anywhere; }
+  .price-normal-strike { font-size: calc(var(--fb) * 2.2); text-decoration: line-through; text-decoration-thickness: 3px; color: #444; font-weight: 800; line-height: 1.1; display: block; margin-bottom: calc(var(--fb) * 0.31); max-width: 100%; overflow-wrap: anywhere; }
+  .price-normal-text { font-size: calc(var(--fb) * 1.8); color: #333; font-weight: 800; line-height: 1.1; display: block; margin-bottom: calc(var(--fb) * 0.31); max-width: 100%; overflow-wrap: anywhere; }
+  .price-note { font-size: calc(var(--fb) * 2.4); font-family: 'Montserrat', sans-serif; font-weight: 800; margin-left: calc(var(--fb) * 0.47); display: inline-block; line-height: 1; color: #111; }
 
   .card-footer {
     width: 100%;
+    flex-shrink: 0;
     font-weight: 700;
-    margin-top: 2mm;
-    padding-top: 1.5mm;
+    margin-top: calc(var(--fb) * 0.62);
+    padding-top: calc(var(--fb) * 0.47);
     border-top: 1px solid #9a9a9a;
     font-family: 'Montserrat', sans-serif;
     overflow-wrap: anywhere;
   }
-  .terms { text-transform: uppercase; color: #333; margin-bottom: 0.5mm; }
-  .period { font-weight: 800; color: #111; }
+  .terms { font-size: calc(var(--fb) * 0.7); text-transform: uppercase; color: #333; margin-bottom: calc(var(--fb) * 0.16); }
+  .period { font-size: calc(var(--fb) * 0.7); font-weight: 800; color: #111; }
 
   /* ===== LOADING OVERLAY UNTUK AI GAMBAR ===== */
   .ai-loading-overlay {
@@ -730,6 +734,45 @@
     activeWrap.style.height = (hMm * 3.7795275591 * scale) + 'px';
   }
 
+  /* ===== AUTO-FIT TEKS AGAR TIDAK BERTABRAKAN ===== */
+  const CARD_FONT_WEIGHTS = [600, 700, 800, 900];
+
+  function cardFontsReady(fontFamily) {
+    if (!document.fonts || !document.fonts.check) return true;
+    return CARD_FONT_WEIGHTS.every(w => document.fonts.check(`${w} 16px "${fontFamily}"`));
+  }
+
+  function loadCardFonts(fontFamily) {
+    if (!document.fonts || !document.fonts.load) return Promise.resolve();
+    return Promise.all(CARD_FONT_WEIGHTS.map(w => document.fonts.load(`${w} 16px "${fontFamily}"`)))
+      .then(() => document.fonts.ready)
+      .catch(() => {});
+  }
+
+  function pageOverflowRatio(page) {
+    let ratio = 1;
+    page.querySelectorAll('.promo-card').forEach(card => {
+      if (card.scrollHeight <= card.clientHeight + 1) return;
+      const cs = getComputedStyle(card);
+      const pad = parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom);
+      ratio = Math.max(ratio, (card.scrollHeight - pad) / (card.clientHeight - pad));
+    });
+    return ratio;
+  }
+
+  function fitPageFont(page) {
+    if (!page) return;
+    const base = parseFloat(page.dataset.baseFb) || 9;
+    let fb = base;
+    for (let i = 0; i < 4; i++) {
+      page.style.setProperty('--fb', fb + 'pt');
+      const ratio = pageOverflowRatio(page);
+      if (ratio <= 1) return;
+      fb = Math.max(1, fb / ratio * 0.99);
+    }
+    page.style.setProperty('--fb', fb + 'pt');
+  }
+
   const resizeObserver = new ResizeObserver(() => applyPreviewScale());
 
   /* ===== NAVIGASI ===== */
@@ -764,6 +807,7 @@
       }
     });
 
+    fitPageFont(document.querySelector('#pagesContainer .pdf-page.active'));
     applyPreviewScale();
   }
 
@@ -1043,6 +1087,8 @@
       pageDiv.style.gridTemplateRows = `repeat(${rows}, 1fr)`;
       pageDiv.style.gap = `${gap}mm`;
       pageDiv.style.padding = `${gap}mm`;
+      pageDiv.dataset.baseFb = fontBase;
+      pageDiv.style.setProperty('--fb', fontBase + 'pt');
 
       let pageContent = '';
 
@@ -1057,13 +1103,13 @@
         if (rawNormal !== "") {
           if (isAngkaMurni(rawNormal)) {
             hargaCoretHTML = `
-              <div class="price-normal-strike" style="font-family: '${fontFamily}', sans-serif; font-size:${fontBase*2.2}pt">
+              <div class="price-normal-strike" style="font-family: '${fontFamily}', sans-serif">
                 ${formatHarga(rawNormal)}
               </div>
             `;
           } else {
             hargaCoretHTML = `
-              <div class="price-normal-text" style="font-family: '${fontFamily}', sans-serif; font-size:${fontBase*1.8}pt">
+              <div class="price-normal-text" style="font-family: '${fontFamily}', sans-serif">
                 ${rawNormal}
               </div>
             `;
@@ -1072,7 +1118,7 @@
 
         let satuanHTML = '';
         if (prodData.satuan && prodData.satuan.trim() !== "") {
-          satuanHTML = `<span class="price-note" style="font-size:${fontBase*2.4}pt">${prodData.satuan}</span>`;
+          satuanHTML = `<span class="price-note">${prodData.satuan}</span>`;
         }
 
         let rawPromo = (prodData.hPromo || "").trim();
@@ -1091,8 +1137,8 @@
 
         let hargaPromoHTML = `
           <div class="price-container">
-            <span class="currency" style="font-family: '${fontFamily}', sans-serif; font-size:${fontBase*2}pt">${currency}</span>
-            <span class="price-promo" style="font-family: '${fontFamily}', sans-serif; font-size:${fontBase*6}pt">${nominal}</span>
+            <span class="currency" style="font-family: '${fontFamily}', sans-serif">${currency}</span>
+            <span class="price-promo" style="font-family: '${fontFamily}', sans-serif">${nominal}</span>
             ${satuanHTML}
           </div>
         `;
@@ -1100,13 +1146,13 @@
         pageContent += `
           <div class="promo-card">
             <div class="card-header">
-              <div class="promo-title" style="font-family: '${fontFamily}', sans-serif; font-size:${fontBase*2.7}pt">${namaPromo}</div>
-              <div class="promo-subtitle" style="font-size:${fontBase*1}pt">${subPromo}</div>
+              <div class="promo-title" style="font-family: '${fontFamily}', sans-serif">${namaPromo}</div>
+              <div class="promo-subtitle">${subPromo}</div>
             </div>
 
             <div class="card-main">
-              <div class="product-name" style="font-family: '${fontFamily}', sans-serif; font-size:${fontBase*2.4}pt">${prodData.nama}</div>
-              <div class="product-variant" style="font-size:${fontBase*1.1}pt">${prodData.varian}</div>
+              <div class="product-name" style="font-family: '${fontFamily}', sans-serif">${prodData.nama}</div>
+              <div class="product-variant">${prodData.varian}</div>
 
               <div class="price-block">
                 ${hargaCoretHTML}
@@ -1115,8 +1161,8 @@
             </div>
 
             <div class="card-footer">
-              <div class="terms" style="font-size:${fontBase*0.7}pt">${syarat}</div>
-              <div class="period" style="font-size:${fontBase*0.7}pt">Periode: ${periode}</div>
+              <div class="terms">${syarat}</div>
+              <div class="period">Periode: ${periode}</div>
             </div>
           </div>
         `;
@@ -1130,6 +1176,13 @@
       pagesContainer.appendChild(wrap);
 
       resizeObserver.observe(wrap);
+    }
+
+    fitPageFont(document.querySelector('#pagesContainer .pdf-page.active'));
+    if (!cardFontsReady(fontFamily)) {
+      loadCardFonts(fontFamily).then(() => {
+        fitPageFont(document.querySelector('#pagesContainer .pdf-page.active'));
+      });
     }
 
     requestAnimationFrame(() => {
@@ -1246,7 +1299,7 @@
     btnNext.disabled = true;
 
     try {
-      await document.fonts.ready;
+      await loadCardFonts(document.getElementById('fontFamily').value);
       showToast("Sedang memproses PDF...");
 
       const pdf = new jsPDF('p', 'mm', [paper.w, paper.h]);
@@ -1282,6 +1335,8 @@
       });
 
       await new Promise(resolve => requestAnimationFrame(() => setTimeout(resolve, 150)));
+
+      pageElements.forEach(page => fitPageFont(page));
 
       for (let i = 0; i < pageElements.length; i++) {
         const element = pageElements[i];
